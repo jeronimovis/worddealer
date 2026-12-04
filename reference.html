@@ -348,6 +348,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <div class="box"><h3>What the wizard decides</h3><ul>
       <li>Game, level, live or solo, language, hints, review and timer come from the form at the moment you click Build.</li>
       <li>You can change these after the AI answers and build again without asking the AI.</li>
+      <li>You can even switch to another game that uses the same items. See <a href="#reuse">One answer, several games</a>.</li>
     </ul></div>
     <div class="box"><h3>What the wizard checks</h3><ul>
       <li>Broken JSON, missing words or clues, duplicates.</li>
@@ -447,6 +448,26 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Escape room</td><td><pre>{"game": "hangman", "item": {"word": "...", "clue": "..."}}</pre><p class="n" style="margin:6px 0 0">Each item is a lock using any round game. Top level: <code>"story"</code> and <code>"code"</code> with one letter per lock.</p></td></tr>
     <tr><td>Board game</td><td><pre>{"game": "oddoneout", "item": {…}}</pre><p class="n" style="margin:6px 0 0">Each item is a question card (16 is a good number). The number of squares comes from the form.</p></td></tr>
   </tbody></table>
+  <h3 id="reuse">One answer, several games</h3>
+  <p class="lead">When you click Build, the game comes from the form and only the content comes from the AI's answer. So you can paste one answer, build, change the game, and build again without asking the AI. This works when the new game uses the same kind of items.</p>
+  <div class="grid2">
+    <div class="box"><h3>Switch freely</h3><p>These games all use <code>{"word", "clue"}</code> items:</p><ul>
+      <li>Crossword, word search, hangman, anagrams, memory</li>
+      <li><b>Wordle-style</b> too, if every word is one word of 3–8 letters. Otherwise the wizard lists the problem.</li>
+    </ul></div>
+    <div class="box"><h3>Ask the AI again</h3><p>These games use their own items, so another game's answer gives errors:</p><ul>
+      <li>"What am I?", odd one out, sentence scramble, phrase reveal, spot the mistake, category race, escape room, board game</li>
+      <li>Copy a new prompt and send it to the AI. Pasting it into the same chat is fine.</li>
+    </ul></div>
+  </div>
+  <h3>Good to know</h3>
+  <ul class="tight">
+    <li>The number of items comes from the answer, not from the form: a 16-word crossword answer gives a hangman with 16 rounds.</li>
+    <li>The look (colours, fonts, drawings) carries over to every game.</li>
+    <li>Memory works best with short clues; long ones crowd the cards.</li>
+    <li>Crossword and word search drop spaces and hyphens: <i>city hall</i> becomes CITYHALL.</li>
+    <li>Level, live or solo, language, hints, answers at the end and the timer can also change between builds.</li>
+  </ul>
 </section>
 
 <section id="look">
