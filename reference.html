@@ -450,6 +450,7 @@ footer b{color:var(--head);font-family:var(--serif)}
   </tbody></table>
   <h3 id="reuse">One answer, several games</h3>
   <p class="lead">When you click Build, the game comes from the form and only the content comes from the AI's answer. So you can paste one answer, build, change the game, and build again without asking the AI. This works when the new game uses the same kind of items.</p>
+  <p>The wizard checks this for you. Once an answer is in Step 2, the games it doesn't fit are greyed out in the <b>Game</b> list, marked <i>needs a new answer</i>, and the Build box lists the games it does fit. If you pick a greyed-out game, a message explains that it needs a new answer and offers <b>Copy prompt</b>: the prompt is already updated for the new game.</p>
   <div class="grid2">
     <div class="box"><h3>Switch freely</h3><p>These games all use <code>{"word", "clue"}</code> items:</p><ul>
       <li>Crossword, word search, hangman, anagrams, memory</li>
@@ -505,6 +506,7 @@ footer b{color:var(--head);font-family:var(--serif)}
   <table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
     <tr><td>"Can't read the answer"</td><td>The AI's JSON is broken. Click <b>Copy fix request</b> and send it to the same chat.</td></tr>
     <tr><td>A list of problems</td><td>Same: <b>Copy fix request</b>, paste the new answer, build again.</td></tr>
+    <tr><td>"Needs a different answer from the AI"</td><td>The answer in Step 2 was made for another kind of game. Click <b>Copy prompt</b>, send it to the AI and paste the new answer. Or switch back to a game the answer fits (the Build box lists them).</td></tr>
     <tr><td>Fabulous mode: the AI pastes code</td><td>Ask it in the same chat: <i>Send it as an .html file.</i></td></tr>
     <tr><td>Fabulous mode: blank or frozen page</td><td>The AI couldn't write working code. Use Fast with the same settings.</td></tr>
     <tr><td>Play now does nothing</td><td>The browser blocked the new tab. Allow pop-ups for the page, or use Build &amp; download.</td></tr>

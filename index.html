@@ -173,6 +173,19 @@
   .desc li{margin:3px 0}
   .desc b{color:var(--ink)}
   .step-note{font-weight:700}
+  /* answer ↔ game fit */
+  #game option.nofit{color:#9a9486}
+  .fitnote{margin-top:10px;font-size:14px;border-radius:8px;padding:9px 12px;background:var(--chip);border-left:5px solid var(--c1)}
+  .fitnote:empty{display:none}
+  .fitnote.ok{border-left-color:var(--c2)}
+  .fitnote b{color:var(--ink)}
+  .fitnote .btn{margin-top:8px;font-size:13px;padding:6px 12px}
+  #gameFit{border-left:5px solid var(--c1)}
+  dialog.fit{border:2px solid var(--frame);border-top:7px solid var(--c1);border-radius:14px;background:var(--paper);color:var(--ink);padding:22px 24px;max-width:420px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);font-family:"Nunito",system-ui,sans-serif}
+  dialog.fit::backdrop{background:rgba(10,30,20,.55)}
+  dialog.fit h2{font-size:22px;margin:0 0 8px}
+  dialog.fit p{margin:0 0 6px;color:var(--muted)}
+  dialog.fit .actions{margin-top:16px}
 </style>
 </head>
 <body>
@@ -195,6 +208,7 @@
     <label for="game">Game</label>
     <select id="game"></select>
     <p class="desc" id="gameDesc"></p>
+    <p class="desc hidden" id="gameFit"></p>
     <label>Build</label>
     <div class="seg sans">
       <input type="radio" name="build" id="buildStyled" value="styled" checked><label for="buildStyled">Fast — any AI</label>
@@ -360,6 +374,7 @@
     <h2 style="margin:0 0 6px">Build the game</h2>
     <label for="answer" style="margin-top:4px">Paste the AI's whole answer here</label>
     <textarea id="answer" placeholder="```json&#10;{ &quot;title&quot;: … }&#10;```"></textarea>
+    <div class="fitnote" id="fitNote"></div>
     <div class="actions">
       <button class="btn primary" type="button" id="buildBtn">Build &amp; download</button>
       <button class="btn" type="button" id="playBtn">Play now</button>
@@ -375,6 +390,17 @@
   </div>
 </aside>
 </main>
+
+<dialog class="fit" id="fitDlg">
+  <h2>This game needs a new answer</h2>
+  <p id="fitDlgTxt"></p>
+  <p>The prompt in Step 1 is already updated for this game. Copy it, send it to the AI, and paste the new answer in Step 2.</p>
+  <div class="actions">
+    <button class="btn primary" type="button" id="fitCopy">Copy prompt</button>
+    <button class="btn" type="button" id="fitOk">OK</button>
+    <span class="toast" id="toast3">Copied</span>
+  </div>
+</dialog>
 
 <footer>Fast: the AI sends back data, and this page builds the .html file. Fabulous: the AI sends back the finished .html file.<span class="by">WordDealer · by Jerónimo Visñovezky</span></footer>
 
@@ -877,6 +903,8 @@ async function makeGame(){
   try{ G=parseAnswer($('answer').value); }
   catch(e){ report('err',`<b>Can't read the answer.</b> ${esc(e.message)}`); lastIssues={parse:e.message}; $('fixBtn').classList.remove('hidden'); return null; }
   const k=$('game').value;
+  FIT=fitGames(G); syncFit();
+  if(fitMismatch()){ report('err',`<b>${esc(shortName(k))} needs a different answer from the AI.</b> Copy the prompt in Step 1 to get it. This answer works with: ${esc(fitList())}.`); return null; }
   // the wizard decides the settings, the AI only the content and the look
   Object.assign(G,{game:k,level:$('level').value,mode:document.querySelector('input[name=mode]:checked').value,lang:$('lang').value,
     hints:$('hints').checked,review:$('answers').checked,timer:parseInt($('timer').value,10)||0,timerScope:$('timerScope').value});
@@ -916,6 +944,55 @@ $('fixBtn').onclick=async()=>{
   try{await navigator.clipboard.writeText(msg);}catch(e){const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
   const el=$('toast2');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
 };
+
+/* --- which games fit the pasted answer --- */
+const WORD_GAMES=['crossword','wordsearch','hangman','anagrams','memory'];
+function fitGames(G){
+  if(!G||typeof G!=='object'||!Array.isArray(G.items)||!G.items.length) return null;
+  const it=G.items, all=f=>it.every(x=>x&&typeof x==='object'&&f(x)), ok=new Set();
+  if(all(x=>x.word&&x.clue)){ WORD_GAMES.forEach(k=>ok.add(k)); if(all(x=>/^[A-Za-z]{3,8}$/.test(String(x.word).trim()))) ok.add('wordle'); }
+  if(all(x=>x.answer&&Array.isArray(x.clues))) ok.add('whatami');
+  if(all(x=>Array.isArray(x.words)&&x.odd)) ok.add('oddoneout');
+  if(all(x=>x.sentence)) ok.add('sentencescramble');
+  if(all(x=>x.phrase)) ok.add('phrasereveal');
+  if(all(x=>x.s&&x.fix)) ok.add('spotmistake');
+  if(all(x=>x.name&&Array.isArray(x.words))) ok.add('categoryrace');
+  if(all(x=>x.game&&x.item)){ ok.add('boardgame'); if(G.code) ok.add('escaperoom'); }
+  return ok.size?ok:null;
+}
+let FIT=null;
+const shortName=k=>GAMES[k].name.replace(/\s*\(.*\)$/,'').replace(/\s*\/.*$/,'').replace(/ race$/,'');
+function fitList(){return [...FIT].map(shortName).join(', ');}
+function fitMismatch(){return !!(FIT&&!FIT.has($('game').value)&&buildMode()==='styled');}
+function syncFit(){
+  [...$('game').options].forEach(o=>{const bad=FIT&&!FIT.has(o.value); o.textContent=GAMES[o.value].name+(bad?' · needs a new answer':''); o.classList.toggle('nofit',!!bad);});
+  const n=$('fitNote'), gf=$('gameFit');
+  if(!FIT){ n.className='fitnote'; n.innerHTML=''; gf.classList.add('hidden'); return; }
+  if(fitMismatch()){
+    n.className='fitnote';
+    n.innerHTML=`<b>${esc(shortName($('game').value))} needs a different answer from the AI.</b> Copy the prompt in Step 1 to get it, then paste the new answer here.<br>This answer works with: ${esc(fitList())}.<br><button class="btn" type="button" id="fitNoteCopy">Copy prompt</button>`;
+    $('fitNoteCopy').onclick=()=>copyPrompt($('fitNoteCopy'));
+    gf.textContent='Your answer in Step 2 doesn\'t fit this game. Copy the new prompt to get a new answer.'; gf.classList.remove('hidden');
+  } else {
+    n.className='fitnote ok'; n.innerHTML=`This answer works with: <b>${esc(fitList())}</b>. Switch games in section 01 and build again; no need to ask the AI.`;
+    gf.classList.add('hidden');
+  }
+}
+function readFit(){ let G=null; try{ G=parseAnswer($('answer').value); }catch(e){} FIT=fitGames(G); syncFit(); }
+async function copyPrompt(btn){
+  const t=$('out').value;
+  try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();}
+  if(btn){const old=btn.textContent;btn.textContent='✓ Copied';setTimeout(()=>btn.textContent=old,1400);}
+}
+let fitTimer=null;
+$('answer').addEventListener('input',()=>{clearTimeout(fitTimer);fitTimer=setTimeout(readFit,250);});
+$('game').addEventListener('change',()=>{
+  syncFit();
+  if(fitMismatch()){ $('fitDlgTxt').textContent=`Your answer in Step 2 works with: ${fitList()}. ${shortName($('game').value)} uses a different kind of answer.`; try{$('fitDlg').showModal();}catch(e){} }
+});
+document.querySelectorAll('input[name=build]').forEach(r=>r.addEventListener('change',syncFit));
+$('fitCopy').onclick=()=>copyPrompt($('fitCopy'));
+$('fitOk').onclick=()=>$('fitDlg').close();
 
 // init
 refreshPresets();
