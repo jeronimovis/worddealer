@@ -375,6 +375,7 @@
     <label for="answer" style="margin-top:4px">Paste the AI's whole answer here</label>
     <textarea id="answer" placeholder="```json&#10;{ &quot;title&quot;: … }&#10;```"></textarea>
     <div class="fitnote" id="fitNote"></div>
+    <div class="fitnote" id="staleNote"></div>
     <div class="actions">
       <button class="btn primary" type="button" id="buildBtn">Build &amp; download</button>
       <button class="btn" type="button" id="playBtn">Play now</button>
@@ -661,6 +662,7 @@ function update(){
   const p=build();
   $('out').value=p;
   $('count').textContent=p.split(/\s+/).filter(Boolean).length+' words';
+  if(typeof syncStale==='function') syncStale();
   store('gp-last',getState());
 }
 
@@ -668,7 +670,7 @@ document.getElementById('f').addEventListener('input',update);
 document.getElementById('f').addEventListener('change',update);
 
 $('copyBtn').onclick=async()=>{
-  const t=$('out').value;
+  const t=$('out').value; copiedSnap=contentSnap();
   try{await navigator.clipboard.writeText(t);}catch(e){$('out').select();document.execCommand('copy');}
   const el=$('toast');el.textContent='Copied';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
 };
@@ -903,7 +905,7 @@ async function makeGame(){
   try{ G=parseAnswer($('answer').value); }
   catch(e){ report('err',`<b>Can't read the answer.</b> ${esc(e.message)}`); lastIssues={parse:e.message}; $('fixBtn').classList.remove('hidden'); return null; }
   const k=$('game').value;
-  FIT=fitGames(G); syncFit();
+  noteAnswer(); FIT=fitGames(G); syncFit(); syncStale();
   if(fitMismatch()){ report('err',`<b>${esc(shortName(k))} needs a different answer from the AI.</b> Copy the prompt in Step 1 to get it. This answer works with: ${esc(fitList())}.`); return null; }
   // the wizard decides the settings, the AI only the content and the look
   Object.assign(G,{game:k,level:$('level').value,mode:document.querySelector('input[name=mode]:checked').value,lang:$('lang').value,
@@ -978,9 +980,9 @@ function syncFit(){
     gf.classList.add('hidden');
   }
 }
-function readFit(){ let G=null; try{ G=parseAnswer($('answer').value); }catch(e){} FIT=fitGames(G); syncFit(); }
+function readFit(){ noteAnswer(); let G=null; try{ G=parseAnswer($('answer').value); }catch(e){} FIT=fitGames(G); syncFit(); syncStale(); }
 async function copyPrompt(btn){
-  const t=$('out').value;
+  const t=$('out').value; copiedSnap=contentSnap();
   try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();}
   if(btn){const old=btn.textContent;btn.textContent='✓ Copied';setTimeout(()=>btn.textContent=old,1400);}
 }
@@ -993,6 +995,25 @@ $('game').addEventListener('change',()=>{
 document.querySelectorAll('input[name=build]').forEach(r=>r.addEventListener('change',syncFit));
 $('fitCopy').onclick=()=>copyPrompt($('fitCopy'));
 $('fitOk').onclick=()=>$('fitDlg').close();
+
+/* --- content settings changed after the answer was made --- */
+const CONTENT=[['topic','topic'],['focus','language focus'],['words','must-include words'],['level','level'],
+  ['clueType','clue type','clue'],['pairType','pairs to match','pair'],['categories','number of categories','cats'],
+  ['errorType','error type','error'],['realMistakes',"your students' mistakes",'error'],['minis','mini-games','minis'],
+  ['sourceType','source material'],['source','source material'],['look','visual style'],['notes','extra notes']];
+function contentSnap(){const o={};CONTENT.forEach(([f])=>o[f]=f==='minis'?[...document.querySelectorAll('#minis input:checked')].map(i=>i.value).join(','):String($(f).value).trim());return o;}
+let copiedSnap=null, answerSnap=null, lastAnswer='';
+function syncStale(){
+  const n=$('staleNote');
+  if(!FIT||!answerSnap||fitMismatch()){ n.innerHTML=''; return; }
+  const g=GAMES[$('game').value], now=contentSnap();
+  const changed=[...new Set(CONTENT.filter(([f,,need])=>(!need||g[need])&&now[f]!==answerSnap[f]).map(([,label])=>label))];
+  if(!changed.length){ n.innerHTML=''; return; }
+  const list=changed.length>1?changed.slice(0,-1).join(', ')+' and '+changed.at(-1):changed[0];
+  n.innerHTML=`<b>You changed the ${esc(list)} after getting this answer.</b> The game will still use the old content`+(changed.includes('level')?' (the level label changes, the words don\'t)':'')+`. To use the new settings, copy the prompt and paste the AI's new answer here. You can also build with the old answer.<br><button class="btn" type="button" id="staleCopy">Copy prompt</button>`;
+  $('staleCopy').onclick=()=>copyPrompt($('staleCopy'));
+}
+function noteAnswer(){ const a=$('answer').value.trim(); if(a===lastAnswer) return; lastAnswer=a; answerSnap=a?(copiedSnap||contentSnap()):null; }
 
 // init
 refreshPresets();
