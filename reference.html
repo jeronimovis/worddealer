@@ -26,8 +26,10 @@ pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;paddin
 .top-in{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:10px}
 .top .mini{display:flex;align-items:center;gap:8px;font:700 16px var(--serif);color:var(--head);text-decoration:none;white-space:nowrap}
 .top .mini svg{width:26px;height:26px}
-.top nav{flex:1;display:flex;overflow-x:auto;font:700 14px var(--ui)}
-.top nav a{padding:14px 8px;color:var(--head-muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.top nav{flex:1;min-width:0;display:flex;overflow-x:auto;font:700 14px var(--ui);scrollbar-width:none;}
+.top nav::-webkit-scrollbar{display:none}
+.top nav.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.top nav a{padding:14px 6px;color:var(--head-muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
 .top nav a:hover{color:var(--head);border-bottom-color:var(--gold)}
 .tb{font:700 13px var(--ui);background:var(--tile);color:var(--tile-ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 var(--tile-edge);white-space:nowrap}
 .tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tile-edge)}
@@ -503,6 +505,9 @@ footer b{color:var(--head);font-family:var(--serif)}
     var t=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',t);label();
     try{localStorage.setItem('wd-ref-theme',t)}catch(e){}
   });
+  var nav=document.querySelector('.top nav');
+  function more(){nav.classList.toggle('more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);}
+  more();window.addEventListener('resize',more);nav.addEventListener('scroll',more);if(document.fonts)document.fonts.ready.then(more);
   Array.prototype.forEach.call(document.querySelectorAll('pre'),function(pre){
     var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
     var text=pre.textContent;
