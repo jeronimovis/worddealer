@@ -337,6 +337,8 @@
     <label for="look">Visual style <span class="opt">— leave empty and the AI will invent one that fits the topic</span></label>
     <input type="text" id="look" placeholder="e.g. 80's pop, ping pong, nature">
     <div class="chips sans" id="lookChips"></div>
+    <label for="mood">Mood</label>
+    <select id="mood"><option value="grown" selected>Grown-up — teens and adults</option><option value="playful">Playful — young learners</option></select>
   </section>
 
   <section class="block optional">
@@ -509,7 +511,7 @@ const LOOKS = ["80's pop","Ping pong","Nature","Outer space","Vintage newspaper"
 const SURPRISE = ["Synthwave sunset","Botanical illustration","Bauhaus poster","Old library","Desert road trip","Tropical fruit stand","Blueprint","Vinyl record shop","Origami paper","Train station departures board","Candy shop","Ski lodge","Art deco","Lava lamp 70s","Polaroid scrapbook","Football pitch","Science lab","Medieval manuscript","Neon diner","Watercolour garden"];
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['fileName','game','level','items','topic','focus','words','sourceType','source','lang','timer','timerScope','clueType','pairType','categories','errorType','realMistakes','look','notes'];
+const FIELDS = ['fileName','game','level','items','topic','focus','words','sourceType','source','lang','timer','timerScope','clueType','pairType','categories','errorType','realMistakes','look','mood','notes'];
 
 // build game select
 (function(){
@@ -619,6 +621,7 @@ function build(){
   } else {
     L.push(`- Invent a distinctive visual style inspired by the topic, so this game looks unlike any other. Commit fully: colour palette, typography, background patterns and decorative elements drawn with CSS/SVG, a themed title screen, and small animations.`);
   }
+  MOOD[mood()].forEach(x=>L.push('- '+x));
   L.push(`- Readability comes first: the style must never make words hard to read.`);
   L.push(`- Provide both a light and a dark version of the style, with a theme switch that defaults to light (remember the choice with localStorage inside try/catch).`);
   L.push(`- No external images. Google Fonts via <link> is fine, with good fallback fonts. No copyrighted characters, logos or brand names.`);
@@ -730,6 +733,14 @@ const ITEM_FMT = {
   escaperoom:['The items are the locks: {"game": "one of the games below", "item": {…that game\'s format…}}.','Also add top level "story": 2–3 level-appropriate sentences that set the scene, and "code": a word with exactly one letter per lock (e.g. a 4-letter topic word for 4 locks).'],
   boardgame:['The items are question cards: {"game": "one of the games below", "item": {…that game\'s format…}}. Write 16 cards so they rarely repeat. Keep each one quick (about 30 seconds).']
 };
+const MOOD = {
+  grown:[`Mood: grown-up. The students are teenagers and adults, so it must look like a well-designed product or a magazine, not a children's game.`,
+    `Fonts: a refined serif or a crisp sans-serif for titles, and a clean, very readable body font. No bubbly, rounded, comic or handwritten fonts (no Fredoka, Baloo, Comic Neue, Chewy, Bubblegum Sans, Luckiest Guy, Patrick Hand and the like).`,
+    `Colours: a restrained palette of deep or muted tones with one strong accent. No candy pastels, no rainbow mixes.`,
+    `Shapes: corner radius 0–8px, flat surfaces or subtle shadows. The decoration is abstract, geometric or graphic (lines, grids, bold shapes, a poster-like composition), not a cartoon scene, not cute characters.`],
+  playful:[`Mood: playful and bright, fine for young learners, but still tasteful and readable.`]
+};
+function mood(){return $('mood').value==='playful'?'playful':'grown';}
 function chosenMinis(){const ms=[...document.querySelectorAll('#minis input:checked')].map(i=>i.value).filter(v=>ROUND_MINIS.includes(v));return ms.length?ms:['hangman','anagrams','oddoneout','spotmistake'];}
 
 function buildStyled(){
@@ -780,10 +791,11 @@ function buildStyled(){
   L.push('');
   L.push('# Look: this is where you are creative');
   L.push(look?`Turn the style "${look}" into a complete, original visual identity.`:`Invent a distinctive visual style inspired by the topic and turn it into a complete visual identity.`);
+  MOOD[mood()].forEach(x=>L.push('- '+x));
   L.push('"theme" has these keys:');
-  L.push('- "deco": 1–2 emoji that fit the style.');
+  L.push(mood()==='grown'?'- "deco": one understated emoji or symbol that fits the style (e.g. ◆ ✦ ❄ ☀), not a cartoon face or toy.':'- "deco": 1–2 emoji that fit the style.');
   L.push('- "display" and "body": Google Fonts names (display = titles; body must be very readable).');
-  L.push('- "radius": corner roundness, e.g. "0px" sharp/retro, "18px" soft.');
+  L.push(mood()==='grown'?'- "radius": corner roundness, "0px" to "8px".':'- "radius": corner roundness, e.g. "0px" sharp/retro, "18px" soft.');
   L.push('- "light" and "dark": colour sets, each {"bg", "card", "ink", "muted", "accent", "accent2", "line", "pattern"}. Hex colours. "ink" on "card" and on "bg" must be easy to read. In light, "accent" is a button colour with white text, so make it dark enough. "pattern" is a subtle CSS background-image made only of gradients, or "none".');
   L.push('- "backdrop": an SVG drawing of a decorative scene behind the game, in the style: viewBox=\'0 0 1200 800\', simple shapes (path, circle, rect, polygon, line), 8–30 shapes, keep the middle fairly empty. Colour every shape with fill=\'currentColor\' (= accent) or style=\'fill:var(--accent2)\', style=\'fill:var(--line)\', style=\'stroke:var(--muted)\', so it works in light and dark. No text, no images.');
   L.push('- "emblem": a small SVG logo for the title screen, viewBox=\'0 0 100 100\', same colour rules.');
@@ -792,7 +804,7 @@ function buildStyled(){
   L.push('- No copyrighted characters, logos or brand names.');
   L.push('');
   L.push('Example of the form of a theme (invent your own colours, shapes and fonts; don\'t copy these):');
-  L.push('"theme": {"deco": "🌿", "display": "Fraunces", "body": "Nunito", "radius": "14px",');
+  L.push('"theme": {"deco": "🌿", "display": "Fraunces", "body": "Source Sans 3", "radius": "6px",');
   L.push(' "light": {"bg": "#f3f1e7", "card": "#fffdf6", "ink": "#1f2a1c", "muted": "#6b7363", "accent": "#2f6b3a", "accent2": "#b5763a", "line": "#d6d3c1", "pattern": "radial-gradient(circle at 20% 10%, #e5ecd8 0, transparent 40%)"},');
   L.push(' "dark": {"bg": "#121a12", "card": "#1b241b", "ink": "#e6eadc", "muted": "#9aa68f", "accent": "#7cc48a", "accent2": "#d39a5f", "line": "#2f3a2e", "pattern": "none"},');
   L.push(' "backdrop": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1200 800\'><path d=\'M0 700 Q300 610 600 700 T1200 690 V800 H0Z\' fill=\'currentColor\' opacity=\'.3\'/><circle cx=\'1060\' cy=\'120\' r=\'60\' style=\'fill:var(--accent2)\' opacity=\'.35\'/></svg>",');
@@ -1000,7 +1012,7 @@ $('fitOk').onclick=()=>$('fitDlg').close();
 const CONTENT=[['topic','topic'],['focus','language focus'],['words','must-include words'],['level','level'],
   ['clueType','clue type','clue'],['pairType','pairs to match','pair'],['categories','number of categories','cats'],
   ['errorType','error type','error'],['realMistakes',"your students' mistakes",'error'],['minis','mini-games','minis'],
-  ['sourceType','source material'],['source','source material'],['look','visual style'],['notes','extra notes']];
+  ['sourceType','source material'],['source','source material'],['look','visual style'],['mood','mood'],['notes','extra notes']];
 function contentSnap(){const o={};CONTENT.forEach(([f])=>o[f]=f==='minis'?[...document.querySelectorAll('#minis input:checked')].map(i=>i.value).join(','):String($(f).value).trim());return o;}
 let copiedSnap=null, answerSnap=null, lastAnswer='';
 function syncStale(){
