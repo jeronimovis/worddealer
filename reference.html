@@ -397,8 +397,8 @@ footer b{color:var(--head);font-family:var(--serif)}
 <section id="games">
   <h2>Games <small>14 games in 5 groups</small></h2>
   <table><thead><tr><th>Game</th><th>What students do</th><th>Settings</th><th>Default</th></tr></thead><tbody>
-    <tr><td>Crossword</td><td>Fill a numbered grid from Across and Down clues. Check, Reveal word, Reveal all.</td><td class="n">Clue type</td><td class="n">10 words</td></tr>
-    <tr><td>Word search</td><td>Find hidden words by dragging or clicking first and last letter. The list shows clues. A1–A2: across and down; B1: adds diagonals; B2+: also backwards.</td><td class="n">Clue type</td><td class="n">10 words</td></tr>
+    <tr><td>Crossword</td><td>Fill a numbered grid from Across and Down clues. The current clue shows above the grid, with ‹ › arrows to move between clues. Check, Reveal word, Show answer.</td><td class="n">Clue type</td><td class="n">10 words</td></tr>
+    <tr><td>Word search</td><td>Find hidden words by dragging or clicking first and last letter. The list shows clues. Each word found gets a coloured highlight. A1–A2: across and down; B1: adds diagonals; B2+: also backwards.</td><td class="n">Clue type</td><td class="n">10 words</td></tr>
     <tr><td>Hangman</td><td>Guess the word letter by letter from a clue. The picture changes with the look.</td><td class="n">Clue type</td><td class="n">8 words</td></tr>
     <tr><td>Wordle-style</td><td>Guess the word in 6 tries with green, yellow and grey feedback.</td><td class="n">Clue type</td><td class="n">6 rounds</td></tr>
     <tr><td>Memory</td><td>Turn two cards at a time to find matching pairs.</td><td class="n">Pairs to match</td><td class="n">8 pairs</td></tr>
@@ -433,7 +433,7 @@ footer b{color:var(--head);font-family:var(--serif)}
 }</pre>
   <h3>Items for each game</h3>
   <table><thead><tr><th>Game</th><th>Each item</th></tr></thead><tbody>
-    <tr><td>Crossword, word search, hangman, anagrams</td><td><pre>{"word": "formwork", "clue": "..."}</pre></td></tr>
+    <tr><td>Crossword, word search, hangman, anagrams</td><td><pre>{"word": "formwork", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Crossword and word search: clues of 12 words at most, so the clue list stays easy to read.</p></td></tr>
     <tr><td>Wordle-style</td><td><pre>{"word": "cast", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">One word, letters only, 3–8 letters (5 is best).</p></td></tr>
     <tr><td>Memory</td><td><pre>{"word": "...", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Optional top level: <code>"labels": ["Word", "Meaning"]</code> names the two kinds of card.</p></td></tr>
     <tr><td>"What am I?"</td><td><pre>{"answer": "concrete", "alts": ["cement"], "clues": ["I am…", "…5 clues, hardest first"]}</pre></td></tr>
@@ -466,7 +466,8 @@ footer b{color:var(--head);font-family:var(--serif)}
   <h2>Playing a game <small>inside the finished .html file</small></h2>
   <table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
     <tr><td>Start screen</td><td>Title, level, emblem and short instructions. <b>Start the game</b> begins.</td></tr>
-    <tr><td>Top bar</td><td>Score, progress and timer. Light/Dark switch, remembered on that device.</td></tr>
+    <tr><td>Top bar</td><td>Score, progress and timer, with a progress line that fills up as you play. Light/Dark switch, remembered on that device.</td></tr>
+    <tr><td>Screen fit</td><td>The game fits the screen on a laptop or a phone. Only the play area scrolls; the buttons stay in a bar at the bottom. On a phone, the crossword keeps the current clue at the top and the clue list goes under the grid.</td></tr>
     <tr><td>Live mode</td><td>Big text for screen sharing. <b>✓ Right</b> and <b>✗ Wrong</b> buttons let you mark answers the student says aloud.</td></tr>
     <tr><td>Solo mode</td><td>Typing boxes, instant feedback and an end screen with results.</td></tr>
     <tr><td>Hint · Show answer</td><td><b>Hint</b> appears when hints are on and halves the round's points. <b>Show answer</b> reveals the answer.</td></tr>

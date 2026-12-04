@@ -20,6 +20,7 @@ WordDealer is a single web page. You fill in a short form (game, level, topic, w
 - **Works with any AI:** Fast mode works with Claude, Gemini, DeepSeek, ChatGPT and small free models.
 - **Your own material:** paste an article, a video transcript or your students' own mistakes, and the game is built from it.
 - **One file per game:** double-click to play, share it by email or put it on a website. Light and dark mode in every game.
+- **Fits any screen:** every game fits a laptop or a phone, and its buttons are always in view.
 - Instructions in English or Spanish (Argentina).
 
 ## Quick start
