@@ -87,6 +87,7 @@
   .toast.show{opacity:1;transform:scale(1)}
   .toast::before{content:"✓ "}
   .presets{padding-top:14px;border-top:2px dashed var(--rule)}
+  .presets-note{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
   .presets select{width:auto;min-width:180px;font-size:14px;padding:8px 38px 8px 12px}
   .ai-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:800;color:var(--muted)}
   .ai-links a{color:var(--ink);text-decoration:none;background:var(--chip);border:2px solid transparent;border-radius:99px;padding:4px 12px;transition:border-color .15s,transform .12s}
@@ -387,9 +388,10 @@
     <div class="report" id="report"></div>
   </div>
   <div class="actions presets">
-    <select id="presetSel"><option value="">Saved settings…</option></select>
-    <button class="btn ghost" type="button" id="saveBtn">Save</button>
-    <button class="btn ghost" type="button" id="delBtn">Delete</button>
+    <select id="presetSel"><option value="">Saved forms…</option></select>
+    <button class="btn ghost" type="button" id="saveBtn">Save this form</button>
+    <button class="btn ghost" type="button" id="delBtn">Forget this form</button>
+    <p class="presets-note">Saved in this browser only.</p>
   </div>
 </aside>
 </main>
@@ -666,7 +668,6 @@ function update(){
   $('out').value=p;
   $('count').textContent=p.split(/\s+/).filter(Boolean).length+' words';
   if(typeof syncStale==='function') syncStale();
-  store('gp-last',getState());
 }
 
 document.getElementById('f').addEventListener('input',update);
@@ -687,16 +688,16 @@ $('resetBtn').onclick=()=>{
 // presets
 function refreshPresets(){
   const p=load('gp-presets')||{};const sel=$('presetSel');
-  sel.innerHTML='<option value="">Saved settings…</option>';
+  sel.innerHTML='<option value="">Saved forms…</option>';
   Object.keys(p).sort().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
 }
 $('saveBtn').onclick=()=>{
-  const name=prompt('Name for these settings:',$('topic').value||GAMES[$('game').value].name);
+  const name=prompt('Name for this form:',$('topic').value||GAMES[$('game').value].name);
   if(!name)return;const p=load('gp-presets')||{};p[name]=getState();store('gp-presets',p);refreshPresets();$('presetSel').value=name;
   const el=$('toast');el.textContent='Saved';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
 };
 $('presetSel').onchange=()=>{const n=$('presetSel').value;if(!n)return;const p=load('gp-presets')||{};setState(p[n]);update();};
-$('delBtn').onclick=()=>{const n=$('presetSel').value;if(!n)return;if(!confirm(`Delete "${n}"?`))return;const p=load('gp-presets')||{};delete p[n];store('gp-presets',p);refreshPresets();};
+$('delBtn').onclick=()=>{const n=$('presetSel').value;if(!n)return;if(!confirm(`Forget the saved form "${n}"?`))return;const p=load('gp-presets')||{};delete p[n];store('gp-presets',p);refreshPresets();};
 
 // theme
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').textContent=t==='dark'?'Light':'Dark';}
@@ -1029,7 +1030,7 @@ function noteAnswer(){ const a=$('answer').value.trim(); if(a===lastAnswer) retu
 
 // init
 refreshPresets();
-setState(load('gp-last'));
+try{localStorage.removeItem('gp-last');}catch(e){} // old auto-memory: the page now always opens blank
 if(lastGame===null){lastGame=$('game').value;}
 update();
 </script>
