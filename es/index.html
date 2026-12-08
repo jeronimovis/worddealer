@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordDealer — Juegos de clase en español</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='%232a6b52'/%3E%3Crect x='5' y='50' width='54' height='9' rx='4.5' fill='%23174633'/%3E%3Crect x='5.75' y='5.75' width='52.5' height='52.5' rx='9.5' fill='none' stroke='%23d9b65a' stroke-width='1.5'/%3E%3Ctext x='29' y='42' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='34' fill='%23f3ead2'%3EW%3C/text%3E%3Ctext x='51' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='11' fill='%23d9b65a'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#fff7ee; --paper:#ffffff; --ink:#2b2540; --muted:#7a7290; --rule:#efe4d6;
+    --accent:#ff6b5b; --accent-ink:#ffffff; --chip:#fff1e3; --field:#fffcf8; --focus:rgba(255,107,91,.22);
+    --c1:#ff6b5b; --c2:#2bb3a3; --c3:#7a5cff; --c4:#ffb627; --c5:#ff4f9a; --c6:#3a8dff; --c7:#34c46a;
+    --shadow:0 2px 0 rgba(43,37,64,.06),0 12px 30px -12px rgba(43,37,64,.18);
+    --blob1:#ffe1cf; --blob2:#d9f3ee; --blob3:#e8e0ff;
+  }
+  [data-theme="dark"]{
+    --bg:#1a1726; --paper:#242036; --ink:#f1eefa; --muted:#a69fbd; --rule:#363049;
+    --accent:#ff7d6e; --accent-ink:#1a1726; --chip:#2e2944; --field:#1f1b2f; --focus:rgba(255,125,110,.25);
+    --shadow:0 2px 0 rgba(0,0,0,.2),0 14px 30px -12px rgba(0,0,0,.6);
+    --blob1:#3a2433; --blob2:#1d3434; --blob3:#2b2550;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;transition:background .25s,color .25s;
+    background-image:radial-gradient(520px 380px at 8% -5%,var(--blob1),transparent 70%),radial-gradient(480px 360px at 98% 12%,var(--blob2),transparent 70%),radial-gradient(600px 420px at 50% 110%,var(--blob3),transparent 70%);background-attachment:fixed}
+  .sans{font-family:"Nunito",system-ui,sans-serif}
+  header{max-width:1280px;margin:0 auto;padding:22px 28px 0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--muted)}
+  h1{font-family:"Fraunces",Georgia,serif;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 6px;font-weight:700;letter-spacing:-.02em}
+  h1 .hl{background:linear-gradient(transparent 62%,var(--c4) 62%);padding:0 .1em;border-radius:4px}
+  [data-theme="dark"] h1 .hl{background:linear-gradient(transparent 62%,#8a5a00 62%)}
+  .dek{color:var(--muted);margin:0 0 8px;font-size:18px;max-width:640px}
+  .double{display:none}
+  main{max-width:1280px;margin:0 auto;padding:20px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  form{display:flex;flex-direction:column;gap:18px}
+  section.block{--c:var(--c1);background:var(--paper);border-radius:22px;padding:22px 24px 24px;box-shadow:var(--shadow);border:1px solid var(--rule);border-top:6px solid var(--c);transition:transform .15s}
+  section.block:focus-within{transform:translateY(-2px)}
+  section.block:nth-of-type(2){--c:var(--c2)} section.block:nth-of-type(3){--c:var(--c3)} section.block:nth-of-type(4){--c:var(--c4)}
+  section.block:nth-of-type(5){--c:var(--c5)} section.block:nth-of-type(6){--c:var(--c6)} section.block:nth-of-type(7){--c:var(--c7)}
+  .kicker{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:var(--c,var(--accent));border-radius:99px;padding:2px 10px;margin-bottom:8px;letter-spacing:.04em}
+  aside .kicker{--c:var(--accent)}
+  h2{font-family:"Fraunces",Georgia,serif;font-size:24px;margin:0 0 6px;font-weight:600}
+  label{display:block;font-size:14px;font-weight:800;color:var(--ink);margin:16px 0 6px}
+  label .opt{font-weight:600;color:var(--muted)}
+  input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--rule);border-radius:14px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%237a7290' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}
+  textarea{resize:vertical;min-height:90px}
+  input:focus,select:focus,textarea:focus{border-color:var(--c,var(--accent));box-shadow:0 0 0 4px var(--focus)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  @media (max-width:560px){.row,.row3{grid-template-columns:1fr}}
+  .desc{color:var(--muted);font-size:15px;margin:8px 0 0;padding:8px 12px;background:var(--chip);border-radius:12px}
+  .desc:empty{display:none}
+  .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--chip);border-radius:99px;max-width:100%}
+  .seg input{display:none}
+  .seg label{margin:0;padding:8px 16px;cursor:pointer;border-radius:99px;font-size:14px;font-weight:800;color:var(--muted);transition:background .15s,color .15s}
+  .seg label:hover{color:var(--ink)}
+  .seg input:checked + label{background:var(--c,var(--accent));color:#fff;box-shadow:0 3px 10px -3px var(--c,var(--accent))}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .checks label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;padding:6px 12px;border:2px solid var(--rule);border-radius:99px;background:var(--field);transition:border-color .15s,background .15s}
+  .checks label:has(input:checked){border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--field))}
+  .checks input{accent-color:var(--c,var(--accent));width:17px;height:17px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font:inherit;font-size:14px;font-weight:700;background:var(--chip);color:var(--ink);border:2px solid transparent;border-radius:99px;padding:5px 14px;cursor:pointer;transition:transform .12s,border-color .15s}
+  .chip:hover{border-color:var(--c,var(--accent));transform:translateY(-2px) rotate(-1deg)}
+  .chip.surprise{background:var(--c,var(--accent));color:#fff}
+  .hidden{display:none !important}
+  .btn{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;border:2px solid var(--rule);background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:99px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s}
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 70%,#000);padding:11px 24px;font-size:16px}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.primary:active{box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 70%,#000);transform:translateY(3px)}
+  [data-theme="dark"] .btn.primary{color:var(--accent-ink)}
+  .theme-toggle{font-size:13px;padding:6px 14px}
+  aside{position:sticky;top:20px;align-self:start;background:var(--paper);border-radius:22px;padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--rule)}
+  @media (max-width:960px){aside{position:static}}
+  .out-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .out-head .meta{font-size:13px;font-weight:800;color:var(--muted);background:var(--chip);padding:4px 12px;border-radius:99px}
+  #out{width:100%;height:calc(100vh - 290px);min-height:380px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;background:var(--field);border:2px dashed var(--rule);border-radius:16px;padding:16px;resize:vertical;color:var(--ink)}
+  #out:focus{border-color:var(--accent);box-shadow:none}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .toast{font-size:14px;font-weight:800;color:#fff;background:var(--c7);padding:5px 12px;border-radius:99px;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:scale(1)}
+  .toast::before{content:"✓ "}
+  .presets{padding-top:14px;border-top:2px dashed var(--rule)}
+  .presets-note{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+  .presets select{width:auto;min-width:180px;font-size:14px;padding:8px 38px 8px 12px}
+  .ai-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:800;color:var(--muted)}
+  .ai-links a{color:var(--ink);text-decoration:none;background:var(--chip);border:2px solid transparent;border-radius:99px;padding:4px 12px;transition:border-color .15s,transform .12s}
+  .ai-links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .ai-links a::after{content:" ↗";color:var(--muted);font-weight:600}
+  .step-note{font-size:14px;color:var(--muted);margin:10px 0 0}
+  .buildbox{margin-top:18px;padding-top:16px;border-top:2px dashed var(--rule)}
+  .buildbox h2{font-size:22px}
+  #answer{width:100%;min-height:140px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+  .report{margin-top:12px;font-size:14px;border-radius:14px;padding:10px 14px;background:var(--chip)}
+  .report:empty{display:none}
+  .report.ok{border-left:5px solid var(--c7)}
+  .report.err{border-left:5px solid var(--c1)}
+  .report ul{margin:6px 0 0;padding-left:20px}
+  .report li{margin:2px 0}
+  .report .warn{color:var(--muted)}
+  .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--head)}
+  .logo svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+  .logo .wm{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:22px;letter-spacing:-.01em;color:var(--head)}
+  .logo .wm span{color:var(--accent)}
+  .logo small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--head-muted);margin-left:2px;padding-left:10px;border-left:1px solid color-mix(in srgb,var(--head-muted) 45%,transparent)}
+  @media (max-width:560px){.logo small{display:none}}
+  footer .by{display:block;margin-top:8px;font-size:12px;opacity:.85;letter-spacing:.02em}
+  footer{max-width:1280px;margin:0 auto;padding:0 28px 30px;color:var(--muted);font-size:14px;text-align:center}
+  /* ===== word-game skin ===== */
+  h1{display:flex;flex-wrap:wrap;align-items:center;gap:.18em .3em}
+  .tiles{display:inline-flex;gap:.12em;align-items:flex-end}
+  .tl,.kicker,.seg input:checked + label,.chip{font-family:"Fraunces",Georgia,serif;background:var(--tile);color:var(--tile-ink);box-shadow:0 3px 0 var(--tile-edge),0 5px 10px -4px rgba(0,0,0,.35)}
+  .tl{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.1em;border-radius:.14em;font-size:.95em;line-height:1;font-weight:700;letter-spacing:0;box-shadow:0 .07em 0 var(--tile-edge),0 .12em .2em -.05em rgba(0,0,0,.35)}
+  .tl i{position:absolute;right:.1em;bottom:.07em;font-size:.26em;font-style:normal;font-weight:700}
+  .tl:nth-child(1){transform:rotate(-3deg)} .tl:nth-child(2){transform:rotate(2deg) translateY(-2px)} .tl:nth-child(3){transform:rotate(-1deg)} .tl:nth-child(4){transform:rotate(3deg) translateY(-1px)} .tl:nth-child(5){transform:rotate(-2deg) translateY(-1px)}
+  .kicker{border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--tile-ink)}
+  aside .kicker{background:var(--tile)}
+  .seg{border-radius:10px;padding:6px 6px 8px}
+  .seg label{border-radius:6px;transition:transform .15s,background .15s,color .15s}
+  .seg input:checked + label{color:var(--tile-ink);transform:translateY(-3px);box-shadow:0 3px 0 var(--tile-edge),0 8px 12px -6px rgba(0,0,0,.45)}
+  .chip{border-radius:6px;border:none;font-weight:700}
+  .chip:hover{border:none;transform:translateY(-3px) rotate(-1.5deg)}
+  .chip.surprise{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--accent-edge)}
+  .btn,.checks label{border-radius:8px}
+  .btn.primary{border-radius:8px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)}
+  [data-theme="dark"] .btn.primary{color:var(--on-accent)}
+  .btn.primary:active{box-shadow:0 1px 0 var(--accent-edge)}
+  .seg input:checked + label{background:var(--tile)}
+  .toast{border-radius:6px;background:var(--tile);color:var(--tile-ink);box-shadow:0 3px 0 var(--tile-edge)}
+  .ai-links a,.out-head .meta{border-radius:6px}
+  section.block,aside{border-radius:14px}
+  #out{border-radius:10px}
+  input[type=text],input[type=number],select,textarea{border-radius:8px}
+  .desc{border-radius:8px}
+  :root{
+    --bg:#1f5a44; --paper:#fbf6e9; --ink:#2b2540; --muted:#6f6a5c; --rule:#e6dcc0;
+    --accent:#d9b65a; --accent-edge:#a88a3a; --on-accent:#1f2e24; --accent-ink:#1f2e24;
+    --chip:#f3ebd3; --field:#fffdf6; --focus:rgba(217,182,90,.3);
+    --tile:#f3e6c4; --tile-edge:#b9a679; --tile-ink:#2b2540;
+    --c1:#e06b5b; --c2:#7fb8dc; --c3:#e9a0b3; --c4:#3e7fbf; --c5:#e06b5b; --c6:#7fb8dc; --c7:#e9a0b3;
+    --felt:#1f5a44; --felt-dot:#266a51; --head:#f3ead2; --head-muted:#cfe0d3; --frame:#d9b65a;
+  }
+  [data-theme="dark"]{
+    --bg:#0e241b; --paper:#18241e; --ink:#eee6cc; --muted:#a3b3a6; --rule:#2c3d33;
+    --accent:#e0c06a; --accent-edge:#9c8136; --on-accent:#14211a; --accent-ink:#14211a;
+    --chip:#22332a; --field:#131d18; --focus:rgba(224,192,106,.25);
+    --tile:#ece0bd; --tile-edge:#a8976b; --tile-ink:#2b2540;
+    --c1:#b8594c; --c2:#5f93b5; --c3:#b97f8f; --c4:#3a6d9e; --c5:#b8594c; --c6:#5f93b5; --c7:#b97f8f;
+    --felt:#0e241b; --felt-dot:#14301f; --head:#efe6cc; --head-muted:#9fb6a6; --frame:#8f7a3c;
+  }
+  body,[data-theme="dark"] body{background-color:var(--felt);background-image:radial-gradient(var(--felt-dot) 1px,transparent 1.2px);background-size:6px 6px}
+  header,header h1{color:var(--head)}
+  .topbar,.dek,footer{color:var(--head-muted)}
+  section.block,aside{border:2px solid var(--frame);border-top:7px solid var(--c);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+  aside{border-top:2px solid var(--frame)}
+  .kicker{background:var(--tile);border:none}
+  .seg{background:color-mix(in srgb,var(--felt) 85%,#000);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+  .seg label{color:#d6e6da}
+  .seg label:hover{color:#fff}
+  .checks label:has(input:checked){border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--field))}
+  .theme-toggle{background:var(--tile);color:var(--tile-ink);border-color:transparent;box-shadow:0 3px 0 var(--tile-edge)}
+  /* essential vs optional */
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted);font-size:14px;font-weight:700;padding:6px 10px}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--rule);transform:none}
+  section.block.optional{border-style:dashed;border-top:2px dashed var(--frame);background:color-mix(in srgb,var(--paper) 88%,var(--chip));box-shadow:none}
+  section.block.optional h2{font-size:20px}
+  .desc ol{margin:6px 0 0;padding-left:20px}
+  .desc li{margin:3px 0}
+  .desc b{color:var(--ink)}
+  .step-note{font-weight:700}
+  /* answer ↔ game fit */
+  #game option.nofit{color:#9a9486}
+  .fitnote{margin-top:10px;font-size:14px;border-radius:8px;padding:9px 12px;background:var(--chip);border-left:5px solid var(--c1)}
+  .fitnote:empty{display:none}
+  .fitnote.ok{border-left-color:var(--c2)}
+  .fitnote b{color:var(--ink)}
+  .fitnote .btn{margin-top:8px;font-size:13px;padding:6px 12px}
+  #gameFit{border-left:5px solid var(--c1)}
+  dialog.fit{border:2px solid var(--frame);border-top:7px solid var(--c1);border-radius:14px;background:var(--paper);color:var(--ink);padding:22px 24px;max-width:420px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);font-family:"Nunito",system-ui,sans-serif}
+  dialog.fit::backdrop{background:rgba(10,30,20,.55)}
+  dialog.fit h2{font-size:22px;margin:0 0 8px}
+  dialog.fit p{margin:0 0 6px;color:var(--muted)}
+  dialog.fit .actions{margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar sans">
+    <a class="logo" href="#" aria-label="WordDealer"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span class="wm">Word<span>Dealer</span></span><small>juegos de clase · español</small></a>
+    <span style="display:flex;gap:8px"><a class="btn theme-toggle" href="referencia.html" target="_blank" rel="noopener" style="text-decoration:none">Ayuda</a><button class="btn theme-toggle" id="themeBtn" type="button">Oscuro</button></span>
+  </div>
+  <h1><span>Hagamos un</span> <span class="tiles" aria-label="juego"><span class="tl">J<i>8</i></span><span class="tl">U<i>1</i></span><span class="tl">E<i>1</i></span><span class="tl">G<i>2</i></span><span class="tl">O<i>1</i></span></span></h1>
+  <p class="dek">Elige un juego, un nivel y un estilo. Copia el prompt, pégalo en una IA y recibe un juego en español listo para usar en clase.</p>
+  <hr class="double">
+</header>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="block">
+    <div class="kicker sans">01</div>
+    <h2>El juego</h2>
+    <label for="game">Juego</label>
+    <select id="game"></select>
+    <p class="desc" id="gameDesc"></p>
+    <p class="desc hidden" id="gameFit"></p>
+    <label>Modo de creación</label>
+    <div class="seg sans">
+      <input type="radio" name="build" id="buildStyled" value="styled" checked><label for="buildStyled">Rápido — cualquier IA</label>
+      <input type="radio" name="build" id="buildCustom" value="custom"><label for="buildCustom">Fabuloso — IA potente</label>
+    </div>
+    <p class="desc" id="buildDesc"></p>
+    <label for="fileName">Nombre del archivo <span class="opt">— déjalo vacío para un nombre automático</span></label>
+    <input type="text" id="fileName">
+  </section>
+
+  <section class="block">
+    <div class="kicker sans">02</div>
+    <h2>Alumnos y tema</h2>
+    <div class="row">
+      <div>
+        <label for="level">Nivel</label>
+        <select id="level">
+          <option value="A1">A1 — muy fácil</option><option value="A2">A2 — fácil</option><option value="B1" selected>B1 — intermedio</option><option value="B2">B2 — intermedio alto</option><option value="C1">C1 — avanzado</option><option value="C2">C2 — experto</option>
+        </select>
+      </div>
+      <div>
+        <label for="items" id="itemsLabel">Cantidad</label>
+        <input type="number" id="items" min="3" max="40" value="10">
+      </div>
+    </div>
+    <label for="topic">Tema</label>
+    <input type="text" id="topic" placeholder="p. ej. la cocina, el sistema solar, los viajes">
+    <label for="focus">Foco lingüístico <span class="opt">— opcional</span></label>
+    <input type="text" id="focus" placeholder="p. ej. tildes, uso de b y v, verbos irregulares en pretérito, sinónimos">
+    <label for="words">Palabras obligatorias <span class="opt">— opcional, una por línea o separadas por comas</span></label>
+    <textarea id="words" rows="3" placeholder="hormigón, encofrado, verter, molde…"></textarea>
+  </section>
+
+  <section class="block optional">
+    <div class="kicker sans">03</div>
+    <h2>Material de partida <span class="opt" style="font-weight:500;font-size:16px;color:var(--muted)">— opcional</span></h2>
+    <label for="sourceType">Tipo de material</label>
+    <select id="sourceType">
+      <option value="">— ninguno —</option>
+      <option>artículo o texto</option>
+      <option>transcripción de video</option>
+      <option>transcripción de pódcast</option>
+      <option>guion o diálogo</option>
+      <option>unidad del libro de texto</option>
+      <option>transcripción de clase (lo que dijo mi alumno)</option>
+    </select>
+    <label for="source">Pega el texto <span class="opt">— un enlace de YouTube solo no sirve; pega su transcripción</span></label>
+    <textarea id="source" rows="6" placeholder="Pega aquí el texto, la transcripción o el guion…"></textarea>
+  </section>
+
+  <section class="block">
+    <div class="kicker sans">04</div>
+    <h2>Cómo se juega</h2>
+    <label>Modalidad</label>
+    <div class="seg sans">
+      <input type="radio" name="mode" id="modeLive" value="live" checked><label for="modeLive">En vivo por Zoom</label>
+      <input type="radio" name="mode" id="modeSolo" value="solo"><label for="modeSolo">Individual / tarea</label>
+    </div>
+    <div class="row">
+      <div>
+        <label for="lang">Idioma de las instrucciones</label>
+        <select id="lang"><option value="es" selected>Español</option><option value="en">English</option></select>
+      </div>
+      <div>
+        <label>Ayuda</label>
+        <div class="checks">
+          <label><input type="checkbox" id="hints" checked> Pistas</label>
+          <label><input type="checkbox" id="answers" checked> Respuestas y explicaciones al final</label>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="timer">Temporizador <span class="opt">— segundos, 0 = sin tiempo</span></label>
+        <input type="number" id="timer" min="0" max="900" value="0">
+      </div>
+      <div>
+        <label for="timerScope">El tiempo cuenta para</label>
+        <select id="timerScope"><option value="round">cada pregunta / ronda</option><option value="game">todo el juego</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="specificBlock">
+    <div class="kicker sans">05</div>
+    <h2>Ajustes del juego</h2>
+    <div id="fClue">
+      <label for="clueType">Tipo de pista</label>
+      <select id="clueType">
+        <option value="definition">Definición</option>
+        <option value="synonym">Sinónimo</option>
+        <option value="gapfill">Oración para completar</option>
+        <option value="english">Traducción al inglés</option>
+      </select>
+    </div>
+    <div id="fPair">
+      <label for="pairType">Parejas</label>
+      <select id="pairType">
+        <option value="una palabra y su definición">Palabra ↔ definición</option>
+        <option value="una palabra y su sinónimo">Palabra ↔ sinónimo</option>
+        <option value="una palabra y su antónimo">Palabra ↔ antónimo</option>
+        <option value="las dos mitades de un refrán o expresión">Mitades de un refrán o expresión</option>
+        <option value="una palabra en español y su traducción al inglés">Palabra ↔ inglés</option>
+        <option value="una palabra y un dibujo hecho con emoji">Palabra ↔ dibujo</option>
+      </select>
+    </div>
+    <div id="fCats">
+      <label for="categories">Cantidad de categorías</label>
+      <input type="number" id="categories" min="2" max="6" value="3">
+    </div>
+    <div id="fError">
+      <label for="errorType">Tipo de error</label>
+      <select id="errorType"><option value="spelling">Ortografía (tildes, b/v, h, g/j…)</option><option value="grammar">Gramática</option><option value="vocabulary">Vocabulario / uso de palabras</option><option value="mixed" selected>Mixto</option></select>
+      <label for="realMistakes">Errores reales de mis alumnos <span class="opt">— opcional, uno por línea</span></label>
+      <textarea id="realMistakes" rows="3" placeholder="Si habría sabido, te avisaba."></textarea>
+    </div>
+    <div id="fMinis">
+      <label>Minijuegos incluidos</label>
+      <div class="checks" id="minis"></div>
+    </div>
+    <p class="desc hidden" id="noSettings">Este juego no tiene ajustes extra.</p>
+  </section>
+
+  <section class="block">
+    <div class="kicker sans">06</div>
+    <h2>Estilo</h2>
+    <label for="look">Estilo visual <span class="opt">— déjalo vacío y la IA inventará uno que combine con el tema</span></label>
+    <input type="text" id="look" placeholder="p. ej. pop de los 80, ping pong, naturaleza">
+    <div class="chips sans" id="lookChips"></div>
+    <label for="mood">Tono</label>
+    <select id="mood"><option value="grown" selected>Adulto — adolescentes y adultos</option><option value="playful">Divertido — niños</option></select>
+  </section>
+
+  <section class="block optional">
+    <div class="kicker sans">07</div>
+    <h2>Algo más <span class="opt" style="font-weight:500;font-size:16px;color:var(--muted)">— opcional</span></h2>
+    <label for="notes">Notas extra</label>
+    <textarea id="notes" rows="3" placeholder="p. ej. el grupo es de 5.º grado; usar ejemplos de fútbol"></textarea>
+  </section>
+
+</form>
+
+<aside>
+  <div class="out-head">
+    <div>
+      <div class="kicker sans">Paso 1</div>
+      <h2 style="margin:0">Copia el prompt</h2>
+    </div>
+    <span class="meta" id="count"></span>
+  </div>
+  <textarea id="out" readonly></textarea>
+  <div class="actions">
+    <button class="btn primary" type="button" id="copyBtn">Copiar prompt</button>
+    <span class="toast" id="toast">Copiado</span>
+    <button class="btn ghost" type="button" id="resetBtn" style="margin-left:auto">Borrar todo</button>
+  </div>
+  <div class="ai-links" id="aiLinks">Pégalo en
+    <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+    <a class="any" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+    <a class="any" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>
+    <a class="any" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+  </div>
+  <p class="step-note" id="stepNote"></p>
+  <div class="buildbox" id="buildBox">
+    <div class="kicker sans">Paso 2</div>
+    <h2 style="margin:0 0 6px">Crea el juego</h2>
+    <label for="answer" style="margin-top:4px">Pega aquí la respuesta completa de la IA</label>
+    <textarea id="answer" placeholder="```json&#10;{ &quot;title&quot;: … }&#10;```"></textarea>
+    <div class="fitnote" id="fitNote"></div>
+    <div class="fitnote" id="staleNote"></div>
+    <div class="actions">
+      <button class="btn primary" type="button" id="buildBtn">Crear y descargar</button>
+      <button class="btn" type="button" id="playBtn">Jugar ahora</button>
+      <button class="btn hidden" type="button" id="fixBtn">Copiar pedido de corrección</button>
+      <span class="toast" id="toast2">Copiado</span>
+    </div>
+    <div class="report" id="report"></div>
+  </div>
+  <div class="actions presets">
+    <select id="presetSel"><option value="">Formularios guardados…</option></select>
+    <button class="btn ghost" type="button" id="saveBtn">Guardar este formulario</button>
+    <button class="btn ghost" type="button" id="delBtn">Olvidar este formulario</button>
+    <p class="presets-note">Se guarda solo en este navegador.</p>
+  </div>
+</aside>
+</main>
+
+<dialog class="fit" id="fitDlg">
+  <h2>Este juego necesita una respuesta nueva</h2>
+  <p id="fitDlgTxt"></p>
+  <p>El prompt del Paso 1 ya está actualizado para este juego. Cópialo, envíalo a la IA y pega la respuesta nueva en el Paso 2.</p>
+  <div class="actions">
+    <button class="btn primary" type="button" id="fitCopy">Copiar prompt</button>
+    <button class="btn" type="button" id="fitOk">Entendido</button>
+    <span class="toast" id="toast3">Copiado</span>
+  </div>
+</dialog>
+
+<footer>Rápido: la IA devuelve datos y esta página arma el archivo .html. Fabuloso: la IA devuelve el archivo .html terminado.<span class="by">WordDealer · por Jerónimo Visñovezky</span></footer>
+
+<script>
+const GAMES = {
+  crossword:{name:'Crucigrama',short:'Crucigrama',group:'Palabra + pista',unit:'palabras',def:10,clue:true,
+    desc:'Crucigrama interactivo con pistas numeradas horizontales y verticales.',
+    spec:`Un crucigrama interactivo.
+- Guarda las palabras y las pistas como datos y arma la cuadrícula con un algoritmo de JavaScript al cargar (prueba muchos órdenes al azar y quédate con el diseño más compacto en el que cada palabra cruce al menos otra). NO coloques la cuadrícula a mano, así cada letra de cruce coincide siempre.
+- Casillas numeradas y listas de pistas Horizontales y Verticales. Al hacer clic en una casilla o pista se resalta toda la palabra; al escribir se completa y avanza solo; funcionan las flechas y Retroceso.
+- Botones: Comprobar, Mostrar palabra, Mostrar todo. Las palabras correctas se resaltan suavemente.`},
+  wordsearch:{name:'Sopa de letras',short:'Sopa de letras',group:'Palabra + pista',unit:'palabras',def:10,clue:true,
+    desc:'Palabras escondidas en una cuadrícula; la lista puede mostrar pistas en lugar de las palabras.',
+    spec:`Una sopa de letras.
+- Coloca las palabras con un algoritmo de JavaScript al cargar (horizontal y vertical; diagonales desde B1; al revés solo desde B2) y rellena el resto con letras al azar (incluida la Ñ). El tamaño se ajusta a la palabra más larga.
+- Se selecciona una palabra arrastrando, o haciendo clic en su primera y su última letra (con mouse y pantalla táctil).
+- Las palabras encontradas quedan resaltadas en la cuadrícula y tachadas en la lista.
+- La lista junto a la cuadrícula muestra las pistas (no las palabras), salvo que el tipo de pista diga otra cosa; la palabra encontrada aparece junto a su pista.`},
+  hangman:{name:'Ahorcado',short:'Ahorcado',group:'Palabra + pista',unit:'palabras',def:8,clue:true,
+    desc:'Adivinar la palabra letra por letra, con la pista como ayuda.',
+    spec:`Ahorcado, una palabra por ronda, con su pista a la vista.
+- Teclado de letras en pantalla (con Ñ) y teclado físico. Las letras usadas se desactivan.
+- En lugar de una horca, usa una imagen SVG que cambia paso a paso y combina con el estilo (p. ej. un globo que se desinfla, una planta que se marchita, un disco que se raja); se permiten 7 errores.
+- Contador de rondas, puntaje y botón Siguiente palabra.`},
+  wordle:{name:'Tipo Wordle',short:'Tipo Wordle',group:'Palabra + pista',unit:'rondas',def:6,clue:true,
+    desc:'Adivinar la palabra del tema en 6 intentos, con colores como ayuda.',
+    spec:`Un juego tipo Wordle, una palabra por ronda.
+- Prefiere palabras de 5 letras; si una palabra tiene otra longitud, el tablero se adapta a ella en esa ronda.
+- 6 intentos, colores verde / amarillo / gris con animación de giro, teclado en pantalla (con Ñ) coloreado según los resultados, y teclado físico.
+- Acepta cualquier intento de la longitud correcta (sin diccionario).
+- Muestra la pista sobre el tablero (detrás de un botón "Ver pista" si las pistas están activadas).`},
+  memory:{name:'Memoria / parejas',short:'Memoria',group:'Palabra + pista',unit:'parejas',def:8,pair:true,
+    desc:'Dar vuelta dos cartas a la vez para encontrar las parejas.',
+    spec:`Un juego de memoria (parejas).
+- Cartas boca abajo en una cuadrícula; se dan vuelta de a dos; las parejas correctas quedan boca arriba y las demás se vuelven a tapar tras una pausa corta.
+- Las dos cartas de una pareja deben verse distintas (p. ej. carta de palabra y carta de significado) para que se note cuál es cuál.
+- Contador de jugadas, parejas encontradas y botón Mezclar / Nuevo juego.`},
+  whatami:{name:'"¿Qué soy?" con pistas',short:'¿Qué soy?',group:'Palabra + pista',unit:'acertijos',def:8,
+    desc:'Las pistas aparecen de a una; cuantas menos uses, más puntos.',
+    spec:`Un juego de adivinanzas "¿Qué soy?".
+- Cada acertijo tiene una palabra o cosa escondida y 5 pistas ordenadas de la más difícil a la más fácil, escritas en primera persona ("Suelo estar hecho de…").
+- Las pistas se muestran de a una con un botón "Otra pista"; los puntos van de 5 a 1 según cuántas pistas hicieron falta.
+- Casilla de respuesta tolerante (sin importar mayúsculas, tildes, espacios de más ni artículos el/la/los/las/un/una), y un botón "Mostrar respuesta".`},
+  oddoneout:{name:'El intruso',short:'El intruso',group:'Grupos de palabras',unit:'grupos',def:8,
+    desc:'En cada grupo hay una palabra que no pertenece; después se explica por qué.',
+    spec:`El intruso.
+- Cada grupo tiene 4 palabras; exactamente una no pertenece. La lógica es lingüística o de significado (familia de palabras, categoría gramatical, registro, tema), no de cultura general, y solo una respuesta debe ser defendible.
+- Se hace clic en una palabra; luego se muestra la correcta y una oración que explica qué une a las otras tres.
+- Puntos de progreso y puntaje.`},
+  categoryrace:{name:'Carrera de categorías',short:'Categorías',group:'Grupos de palabras',unit:'palabras en total',def:15,cats:true,
+    desc:'Ordenar palabras en cajas de categorías contra el reloj.',
+    spec:`Una carrera de categorías.
+- Cajas de categorías con títulos claros; las palabras aparecen como fichas en un montón.
+- Una ficha se mueve arrastrándola, o haciendo clic en la ficha y después en la caja (importante para pantallas táctiles y para compartir pantalla).
+- Los movimientos correctos quedan fijos; los incorrectos tiemblan y vuelven al montón. Puntaje y reloj en vivo para que sea una carrera.`},
+  anagrams:{name:'Anagramas / letras mezcladas',short:'Anagramas',group:'Letras y ortografía',unit:'palabras',def:10,
+    desc:'Ordenar las letras para encontrar la palabra del tema.',
+    spec:`Anagramas / letras mezcladas.
+- Cada palabra se muestra como fichas de letras mezcladas (nunca en el orden correcto). Se hace clic en las fichas en orden para armar la respuesta (clic en una ficha colocada para devolverla), o se escribe.
+- La pista aparece debajo de las fichas si las pistas están activadas. Botones: Mezclar letras, Saltar, Comprobar.`},
+  sentencescramble:{name:'Ordenar la oración',short:'Ordenar la oración',group:'Oraciones y frases',unit:'oraciones',def:8,
+    desc:'Poner las fichas de palabras en el orden correcto.',
+    spec:`Ordenar la oración.
+- Cada oración se divide en fichas de palabras en orden aleatorio. Clic en las fichas para agregarlas a la línea de respuesta; clic en una ficha de la respuesta para devolverla. Arrastrar es opcional.
+- Elige oraciones con un solo orden natural, o pon en los datos todos los órdenes aceptables y acepta cualquiera.
+- Botón Comprobar, oración correcta después de un intento fallido, puntaje.`},
+  phrasereveal:{name:'Frase oculta (tipo ruleta)',short:'Frase oculta',group:'Oraciones y frases',unit:'frases',def:6,
+    desc:'Adivinar letras para descubrir un refrán, una expresión o una frase hecha.',
+    spec:`Una frase oculta al estilo de los concursos de ruleta.
+- Cada frase (refrán, expresión o frase hecha) se muestra como casillas de letras ocultas; los espacios y signos de puntuación se ven. Arriba se muestra una categoría o pista.
+- Se adivinan letras con un teclado en pantalla (con Ñ) o el físico; las letras correctas se dan vuelta. Máximo 6 errores.
+- Una casilla "Resolver" para escribir la frase entera. Después de cada frase, se muestran su significado y un ejemplo.`},
+  spotmistake:{name:'Encuentra el error',short:'Encuentra el error',group:'Oraciones y frases',unit:'oraciones',def:10,error:true,
+    desc:'Encontrar el único error de cada oración antes de que se acabe el tiempo.',
+    spec:`Carrera de "Encuentra el error".
+- Cada oración tiene exactamente un error. Cada palabra se puede cliquear; el alumno hace clic en la palabra (o frase) incorrecta.
+- Luego se muestra la oración corregida con la corrección resaltada y una explicación breve.
+- Puntaje y barra de progreso; si hay temporizador, la oración sin responder cuenta como perdida.`},
+  escaperoom:{name:'Sala de escape',short:'Sala de escape',group:'Combinados',unit:'candados',def:4,minis:true,
+    desc:'Cada minijuego resuelto da una letra del código para abrir el siguiente.',
+    spec:`Una sala de escape con una historia.
+- Escribe una historia inicial corta que combine con el tema y el estilo (2–3 oraciones, adecuadas al nivel).
+- Una serie de candados o salas; cada candado es uno de los minijuegos de la lista. Al resolver un candado se revela una letra del código final.
+- Un mapa de progreso muestra los candados abiertos y cerrados. La pantalla final pide el código completo y muestra un festejo.`},
+  boardgame:{name:'Juego de mesa',short:'Juego de mesa',group:'Combinados',unit:'casillas',def:30,minis:true,
+    desc:'Tablero de serpientes y escaleras donde algunas casillas abren tarjetas con preguntas.',
+    spec:`Un juego de serpientes y escaleras.
+- Un tablero de casillas numeradas dibujado con HTML/CSS/SVG, con algunas serpientes y escaleras que combinen con el estilo.
+- De 1 a 4 jugadores con nombres editables y fichas de colores; indicador de turno; dado y movimiento animados.
+- Algunas casillas son de pregunta: al caer en una se abre una tarjeta con una tarea corta de los tipos de minijuego de la lista. Correcto = se queda (o avanza 1); incorrecto = retrocede 2. El docente puede marcar bien/mal con botones.
+- Prepara suficientes tarjetas para que casi no se repitan.`}
+};
+const MINI_KEYS = ['hangman','wordle','anagrams','oddoneout','whatami','sentencescramble','phrasereveal','spotmistake','memory','categoryrace'];
+const MINI_SHORT = {hangman:'Ahorcado',wordle:'Wordle',anagrams:'Anagrama',oddoneout:'El intruso',whatami:'¿Qué soy?',sentencescramble:'Ordenar la oración',phrasereveal:'Frase oculta',spotmistake:'Encuentra el error',memory:'Memoria (corto)',categoryrace:'Categorías (corto)'};
+const LEVELS = {
+  A1:'A1 (muy fácil): palabras muy frecuentes y concretas, oraciones cortas y simples, temas cotidianos.',
+  A2:'A2 (fácil): vocabulario cotidiano común, oraciones simples, tiempos verbales básicos.',
+  B1:'B1 (intermedio): vocabulario cotidiano y de temas conocidos, oraciones claras y conectadas.',
+  B2:'B2 (intermedio alto): vocabulario más amplio con palabras abstractas, expresiones y oraciones complejas.',
+  C1:'C1 (avanzado): vocabulario preciso y menos frecuente, modismos, matices de significado y registro.',
+  C2:'C2 (experto): lenguaje culto, poco frecuente e idiomático, con distinciones sutiles de significado y registro.'
+};
+const CLUES = {definition:'una definición breve en español, adecuada al nivel',synonym:'un sinónimo o casi sinónimo en español',gapfill:'una oración en español con la palabra faltante (marcada con ____)',english:'la traducción al inglés'};
+const LOOKS = ["Pop de los 80","Ping pong","Naturaleza","Espacio exterior","Diario antiguo","Arcade retro","Pizarra","Fondo del mar","Cine negro","Cómic","Minimalismo japonés","Club de jazz"];
+const SURPRISE = ["Atardecer synthwave","Ilustración botánica","Afiche Bauhaus","Biblioteca antigua","Viaje por el desierto","Puesto de frutas tropicales","Plano de arquitecto","Disquería de vinilos","Papel de origami","Tablero de salidas de estación","Tienda de golosinas","Cabaña de esquí","Art déco","Lámpara de lava de los 70","Álbum de polaroids","Cancha de fútbol","Laboratorio de ciencias","Manuscrito medieval","Bar de neón","Jardín en acuarela"];
+const SPANISH_RULES = 'Español neutro y general: tú (no vos ni vosotros) y vocabulario que se entienda en todos los países hispanohablantes. Ortografía según la RAE, con todas las tildes, la ñ y los signos ¿ ¡ de apertura.';
+
+const $ = id => document.getElementById(id);
+const FIELDS = ['fileName','game','level','items','topic','focus','words','sourceType','source','lang','timer','timerScope','clueType','pairType','categories','errorType','realMistakes','look','mood','notes'];
+const KEY_PRESETS='gpes-presets', KEY_THEME='gpes-theme';
+
+// build game select
+(function(){
+  const sel = $('game'); const groups = {};
+  for (const [k,g] of Object.entries(GAMES)){
+    if(!groups[g.group]){groups[g.group]=document.createElement('optgroup');groups[g.group].label=g.group;sel.appendChild(groups[g.group]);}
+    const o=document.createElement('option');o.value=k;o.textContent=g.name;groups[g.group].appendChild(o);
+  }
+  const m=$('minis');
+  MINI_KEYS.forEach(k=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" value="${k}"> ${MINI_SHORT[k]}`;m.appendChild(l);});
+  ['hangman','anagrams','oddoneout','spotmistake'].forEach(k=>m.querySelector(`input[value="${k}"]`).checked=true);
+  const c=$('lookChips');
+  LOOKS.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=()=>{$('look').value=t;update();};c.appendChild(b);});
+  const s=document.createElement('button');s.type='button';s.className='chip surprise';s.textContent='Sorpréndeme';
+  s.onclick=()=>{const all=LOOKS.concat(SURPRISE);let t;do{t=all[Math.floor(Math.random()*all.length)];}while(t===$('look').value);$('look').value=t;update();};
+  c.appendChild(s);
+})();
+
+let lastGame = null;
+function syncGameUI(){
+  const k=$('game').value, g=GAMES[k];
+  $('gameDesc').textContent=g.desc;
+  $('fileName').placeholder=autoName();
+  const bm=buildMode();
+  $('buildDesc').innerHTML={
+    styled:'Funciona con cualquier IA, incluso las gratuitas.<ol><li>Copia el prompt y pégalo en cualquier IA.</li><li>Copia su respuesta y pégala en el Paso 2.</li><li>Haz clic en <b>Crear y descargar</b>.</li></ol>',
+    custom:'La IA diseña y programa un juego único desde cero. Tarda más.<ol><li>Haz clic en <b>Copiar prompt</b>.</li><li>Pégalo en una IA potente como Claude, ChatGPT o Gemini (las versiones pagas funcionan mejor) y envíalo.</li><li>La IA devuelve el juego como archivo .html. Ábrelo para jugar.</li></ol>'}[bm];
+  $('stepNote').textContent={
+    styled:'Después pega la respuesta de la IA en el Paso 2, aquí abajo.',
+    custom:'Las versiones gratuitas suelen enviar código que no funciona.'}[bm];
+  $('buildBox').classList.toggle('hidden',bm!=='styled');
+  $('itemsLabel').textContent='Cantidad de '+g.unit;
+  if(lastGame!==k){ if(lastGame!==null) $('items').value=g.def; lastGame=k; }
+  $('fClue').classList.toggle('hidden',!g.clue);
+  $('fPair').classList.toggle('hidden',!g.pair);
+  $('fCats').classList.toggle('hidden',!g.cats);
+  $('fError').classList.toggle('hidden',!g.error);
+  $('fMinis').classList.toggle('hidden',!g.minis);
+  $('noSettings').classList.toggle('hidden',!!(g.clue||g.pair||g.cats||g.error||g.minis));
+}
+
+function listFrom(text){return text.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);}
+
+const ROUND_MINIS = ['hangman','wordle','anagrams','oddoneout','whatami','sentencescramble','phrasereveal','spotmistake'];
+function slug(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);}
+function autoName(){const g=GAMES[$('game').value];return `${slug($('topic').value)||'clase'}-${slug(g.short)||$('game').value}-${$('level').value.toLowerCase()}.html`;}
+function fileName(){let v=$('fileName').value.trim();if(!v)return autoName();v=v.replace(/[^\p{L}\p{N} ._-]/gu,'');return /\.html?$/i.test(v)?v:v+'.html';}
+function buildMode(){return document.querySelector('input[name=build]:checked').value;}
+const ERR_TXT={mixed:'una mezcla de errores de ortografía, gramática y vocabulario',spelling:'errores de ortografía (tildes, b/v, h, g/j, c/s/z, ll/y…)',grammar:'errores de gramática (concordancia, tiempos verbales, preposiciones, queísmo/dequeísmo…)',vocabulary:'errores de vocabulario o de uso de palabras'};
+
+function build(){
+  if(buildMode()==='styled') return buildStyled();
+  const k=$('game').value, g=GAMES[k];
+  const level=$('level').value, topic=$('topic').value.trim()||'[TEMA]';
+  const focus=$('focus').value.trim(), words=listFrom($('words').value);
+  const items=$('items').value||g.def;
+  const sType=$('sourceType').value, source=$('source').value.trim();
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  const lang=$('lang').value, hints=$('hints').checked, answers=$('answers').checked;
+  const timer=parseInt($('timer').value,10)||0, scope=$('timerScope').value;
+  const look=$('look').value.trim(), notes=$('notes').value.trim();
+  const L=[];
+
+  L.push(`Eres un docente experto en lengua española y desarrollador front-end. Crea un JUEGO de clase (no un ejercicio) divertido y cuidado, en UN solo archivo HTML autónomo, para mi clase de lengua española. Los alumnos son hispanohablantes. Entrégalo como un archivo llamado "${fileName()}", no como código en el chat.`);
+  L.push('');
+  L.push(`# Juego: ${g.name}`);
+  L.push(g.spec);
+  if(g.clue){L.push(`- Tipo de pista: ${CLUES[$('clueType').value]}.`);}
+  if(g.pair){L.push(`- Cada pareja es: ${$('pairType').value}.`);}
+  if(g.cats){L.push(`- Usa ${$('categories').value} categorías.`);}
+  if(g.error){
+    L.push(`- Tipo de error: ${ERR_TXT[$('errorType').value]}. Deben ser errores que cometen de verdad los alumnos de este nivel.`);
+    const rm=$('realMistakes').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(rm.length){L.push(`- Basa todas las oraciones que puedas en estos errores reales de mis alumnos (mantén el error y adapta la oración al tema si hace falta):`);rm.forEach(r=>L.push(`  • ${r}`));}
+  }
+  if(g.minis){
+    const ms=[...document.querySelectorAll('#minis input:checked')].map(i=>MINI_SHORT[i.value]);
+    L.push(`- Tipos de minijuego: ${ms.length?ms.join(', '):'elige 3 o 4 juegos de palabras rápidos y variados'}. Cada uno debe ser corto (alrededor de 1 minuto).`);
+  }
+  L.push('');
+  L.push(`# Alumnos y contenido`);
+  L.push(`- Todo el contenido (palabras, pistas, oraciones, explicaciones) va en español. ${SPANISH_RULES}`);
+  L.push(`- Nivel: ${LEVELS[level]} Todas las palabras, pistas, instrucciones y explicaciones deben corresponder a este nivel.`);
+  L.push(`- Tema: ${topic}.`);
+  if(focus) L.push(`- Foco lingüístico: ${focus}.`);
+  L.push(`- Cantidad: ${items} ${g.unit}.`);
+  if(words.length) L.push(`- Incluye estas palabras o expresiones: ${words.join(', ')}. Completa el resto con otras relacionadas.`);
+  if(source){
+    L.push(`- Material de partida${sType?` (${sType})`:''}: arma el contenido a partir de él. Toma vocabulario, expresiones y oraciones de ejemplo del material cuando sea posible (se prefiere el lenguaje auténtico) y no contradigas sus datos.`);
+  }
+  L.push(`- Todo debe ser correcto: ortografía, respuestas, una sola respuesta claramente correcta por ítem, español natural.`);
+  L.push('');
+  L.push(`# Cómo se juega`);
+  if(mode==='live'){
+    L.push(`- Se juega EN VIVO por Zoom: comparto pantalla y el alumno responde en voz alta mientras yo hago clic. Usa texto grande (elementos del juego de al menos 22px), buen contraste, botones grandes y nada que obligue al alumno a escribir. Agrega un botón "Mostrar respuesta" donde ayude. Sin sonido por defecto (un botón de silencio si agregas sonido).`);
+  } else {
+    L.push(`- Se juega INDIVIDUALMENTE como tarea en computadora o celular: totalmente adaptable y táctil, una pantalla de inicio corta con instrucciones, puntaje, respuesta inmediata y una pantalla final con resultados.`);
+  }
+  L.push(`- Instrucciones y textos de la interfaz en ${lang==='en'?'inglés sencillo':'español neutro (tú)'}.`);
+  L.push(`- Pistas: ${hints?'disponibles detrás de un botón "Pista" (usarla puede costar un punto)':'ninguna'}.`);
+  L.push(`- Final del juego: ${answers?'muestra el puntaje y una lista de repaso con todas las respuestas y explicaciones breves':'muestra solo el puntaje'}.`);
+  L.push(`- Temporizador: ${timer?`${timer} segundos ${scope==='round'?'por pregunta/ronda':'para todo el juego'}, con una cuenta regresiva visible y un botón de pausa`:'ninguno'}.`);
+  L.push(`- Incluye botones "Jugar de nuevo" y "Mezclar" (nuevo orden cada vez).`);
+  L.push('');
+  L.push(`# Estilo`);
+  if(look){
+    L.push(`- Estilo visual: "${look}". Compromételo a fondo para que este juego no se parezca a ningún otro: paleta de colores, tipografía, fondos y elementos decorativos dibujados con CSS/SVG, una pantalla de título temática y pequeñas animaciones (aciertos/errores, transiciones).`);
+  } else {
+    L.push(`- Inventa un estilo visual propio inspirado en el tema, para que este juego no se parezca a ningún otro. Compromételo a fondo: paleta de colores, tipografía, fondos y elementos decorativos dibujados con CSS/SVG, una pantalla de título temática y pequeñas animaciones.`);
+  }
+  MOOD[mood()].forEach(x=>L.push('- '+x));
+  L.push(`- La legibilidad es lo primero: el estilo nunca debe dificultar la lectura.`);
+  L.push(`- Haz una versión clara y una oscura del estilo, con un botón para cambiar que empiece en claro (recuerda la elección con localStorage dentro de try/catch).`);
+  L.push(`- Sin imágenes externas. Se pueden usar Google Fonts con <link>, con buenas fuentes de respaldo que tengan tildes y ñ. Sin personajes, logos ni marcas con derechos de autor.`);
+  L.push('');
+  L.push(`# Técnico`);
+  L.push(`- Un archivo HTML con CSS y JavaScript integrados, sin frameworks ni bibliotecas, que funcione con doble clic.`);
+  L.push(`- Pon todo el contenido del juego en un único objeto de datos de JavaScript, bien comentado, cerca del principio del script, para que pueda editar palabras y pistas fácilmente.`);
+  L.push(`- Incluye la Ñ en todos los teclados en pantalla. Al comparar letras y respuestas, trata á é í ó ú ü como vocales simples (el alumno no está obligado a escribir tildes), pero muestra siempre las palabras con sus tildes.`);
+  L.push(`- Muestra un título con el tema y el nivel en la pantalla de inicio.`);
+  L.push(`- Piensa bien la lógica del juego antes de escribir; prueba mentalmente los casos límite (último ítem, volver a jugar, cambiar el tamaño de la ventana, pantalla táctil).`);
+  if(notes){L.push('');L.push(`# Notas extra`);L.push(notes);}
+  if(source){L.push('');L.push(`# Material de partida`);L.push('"""');L.push(source);L.push('"""');}
+  L.push('');
+  L.push(`Guarda el juego como un archivo .html llamado "${fileName()}" y envíamelo como archivo. No pegues el código en el chat; responde con una sola línea.`);
+  return L.join('\n');
+}
+
+function getState(){
+  const s={};FIELDS.forEach(f=>s[f]=$(f).value);
+  s.mode=document.querySelector('input[name=mode]:checked').value;
+  s.build=buildMode();
+  s.hints=$('hints').checked;s.answers=$('answers').checked;
+  s.minis=[...document.querySelectorAll('#minis input:checked')].map(i=>i.value);
+  return s;
+}
+function setState(s){
+  if(!s) return;
+  if(s.game&&GAMES[s.game]){$('game').value=s.game;lastGame=s.game;}
+  FIELDS.forEach(f=>{if(f!=='game'&&s[f]!==undefined)$(f).value=s[f];});
+  if(s.mode) document.querySelector(`input[name=mode][value="${s.mode}"]`).checked=true;
+  if(s.build){const r=document.querySelector(`input[name=build][value="${s.build}"]`);if(r)r.checked=true;}
+  if('hints' in s)$('hints').checked=s.hints;
+  if('answers' in s)$('answers').checked=s.answers;
+  if(Array.isArray(s.minis)) document.querySelectorAll('#minis input').forEach(i=>i.checked=s.minis.includes(i.value));
+}
+
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+
+function update(){
+  syncGameUI();
+  const p=build();
+  $('out').value=p;
+  $('count').textContent=p.split(/\s+/).filter(Boolean).length+' palabras';
+  if(typeof syncStale==='function') syncStale();
+}
+
+document.getElementById('f').addEventListener('input',update);
+document.getElementById('f').addEventListener('change',update);
+
+$('copyBtn').onclick=async()=>{
+  const t=$('out').value; copiedSnap=contentSnap();
+  try{await navigator.clipboard.writeText(t);}catch(e){$('out').select();document.execCommand('copy');}
+  const el=$('toast');el.textContent='Copiado';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
+};
+$('resetBtn').onclick=()=>{
+  if(!confirm('¿Borrar todos los campos?'))return;
+  document.getElementById('f').reset();lastGame=null;
+  document.querySelectorAll('#minis input').forEach(i=>i.checked=['hangman','anagrams','oddoneout','spotmistake'].includes(i.value));
+  $('items').value=GAMES[$('game').value].def;update();
+};
+
+// presets
+function refreshPresets(){
+  const p=load(KEY_PRESETS)||{};const sel=$('presetSel');
+  sel.innerHTML='<option value="">Formularios guardados…</option>';
+  Object.keys(p).sort().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
+}
+$('saveBtn').onclick=()=>{
+  const name=prompt('Nombre para este formulario:',$('topic').value||GAMES[$('game').value].name);
+  if(!name)return;const p=load(KEY_PRESETS)||{};p[name]=getState();store(KEY_PRESETS,p);refreshPresets();$('presetSel').value=name;
+  const el=$('toast');el.textContent='Guardado';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
+};
+$('presetSel').onchange=()=>{const n=$('presetSel').value;if(!n)return;const p=load(KEY_PRESETS)||{};setState(p[n]);update();};
+$('delBtn').onclick=()=>{const n=$('presetSel').value;if(!n)return;if(!confirm(`¿Olvidar el formulario guardado "${n}"?`))return;const p=load(KEY_PRESETS)||{};delete p[n];store(KEY_PRESETS,p);refreshPresets();};
+
+// theme
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').textContent=t==='dark'?'Claro':'Oscuro';}
+applyTheme(load(KEY_THEME)||'light');
+$('themeBtn').onclick=()=>{const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(t);store(KEY_THEME,t);};
+
+
+// game engine v2, Spanish build (engine.html, deflate-raw, base64)
+const ENGINE_B64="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";
+/* ===== Modo Rápido: cualquier IA escribe datos + estilo, esta página arma el juego ===== */
+const ROUND_FMT = {
+  hangman:'{"word": "encofrado", "clue": "..."}',
+  anagrams:'{"word": "encofrado", "clue": "..."}',
+  wordle:'{"word": "molde", "clue": "..."}   (una sola palabra, solo letras, de 3 a 8 letras, mejor 5)',
+  whatami:'{"answer": "hormigón", "alts": ["otras respuestas aceptadas"], "clues": ["5 pistas, de la más difícil a la más fácil, en primera persona: Soy…"]}',
+  oddoneout:'{"words": ["4 palabras"], "odd": "la que no pertenece (exactamente una de las 4)", "why": "qué une a las otras tres"}',
+  sentencescramble:'{"sentence": "una oración de 4 a 12 palabras", "alts": ["otros órdenes correctos, si los hay"], "tip": "consejo breve opcional"}',
+  phrasereveal:'{"phrase": "refrán, expresión o frase hecha", "clue": "categoría o pista", "meaning": "...", "example": "una oración de ejemplo"}',
+  spotmistake:'{"s": "Ayer [haiga] llovido mucho.", "fix": "había", "why": "explicación breve"}   (exactamente una [parte incorrecta] entre corchetes)'
+};
+const ITEM_FMT = {
+  crossword:['Cada ítem: {"word": "...", "clue": "..."}. Pistas cortas: 12 palabras como máximo. Funcionan mejor las palabras sueltas (en la cuadrícula se quitan espacios y guiones, y las tildes no cuentan). Las palabras deben compartir letras para poder cruzarse.'],
+  wordsearch:['Cada ítem: {"word": "...", "clue": "..."}. Pistas cortas: 12 palabras como máximo. Funcionan mejor las palabras sueltas (en la cuadrícula se quitan los espacios y las tildes no cuentan), de 3 a 12 letras.'],
+  hangman:['Cada ítem: '+ROUND_FMT.hangman],
+  anagrams:['Cada ítem: '+ROUND_FMT.anagrams+'. Palabras sueltas, de 4 a 12 letras.'],
+  wordle:['Cada ítem: '+ROUND_FMT.wordle],
+  memory:['Cada ítem: {"word": "...", "clue": "..."}: las dos cartas de una pareja. "clue" corto (máximo 8 palabras) para que entre en la carta.','Agrega también en el nivel superior "labels": ["nombre del tipo de carta 1", "nombre del tipo de carta 2"], p. ej. ["Palabra", "Significado"].'],
+  whatami:['Cada ítem: '+ROUND_FMT.whatami],
+  oddoneout:['Cada ítem: '+ROUND_FMT.oddoneout+'. La lógica es lingüística o de significado, no de cultura general, y solo una respuesta debe ser defendible.'],
+  sentencescramble:['Cada ítem: '+ROUND_FMT.sentencescramble+'. Prefiere oraciones con un solo orden natural.'],
+  phrasereveal:['Cada ítem: '+ROUND_FMT.phrasereveal],
+  spotmistake:['Cada ítem: '+ROUND_FMT.spotmistake],
+  categoryrace:['Los ítems son las categorías: {"name": "título de la categoría", "words": ["...", "..."]}. Cada palabra puede estar en una sola categoría y tiene que pertenecer claramente a ella.'],
+  escaperoom:['Los ítems son los candados: {"game": "uno de los juegos de abajo", "item": {…el formato de ese juego…}}.','Agrega también en el nivel superior "story": 2–3 oraciones adecuadas al nivel que presenten la escena, y "code": una palabra con exactamente una letra por candado (p. ej. una palabra del tema de 4 letras para 4 candados).'],
+  boardgame:['Los ítems son tarjetas de pregunta: {"game": "uno de los juegos de abajo", "item": {…el formato de ese juego…}}. Escribe 16 tarjetas para que casi no se repitan. Cada una debe ser rápida (unos 30 segundos).']
+};
+const MOOD = {
+  grown:[`Tono: adulto. Los alumnos son adolescentes y adultos, así que debe parecer un producto bien diseñado o una revista, no un juego infantil.`,
+    `Fuentes: una serif refinada o una sans-serif nítida para los títulos, y una fuente de texto limpia y muy legible. Nada de fuentes redondeadas, infantiles, de cómic o manuscritas (ni Fredoka, Baloo, Comic Neue, Chewy, Bubblegum Sans, Luckiest Guy, Patrick Hand ni parecidas).`,
+    `Colores: una paleta sobria de tonos profundos o apagados con un solo acento fuerte. Nada de pasteles tipo caramelo ni mezclas arcoíris.`,
+    `Formas: radio de esquinas de 0 a 8px, superficies planas o sombras sutiles. La decoración es abstracta, geométrica o gráfica (líneas, retículas, formas fuertes, una composición tipo afiche), no una escena de dibujos animados ni personajes tiernos.`],
+  playful:[`Tono: divertido y luminoso, apto para niños, pero con buen gusto y legible.`]
+};
+function mood(){return $('mood').value==='playful'?'playful':'grown';}
+function chosenMinis(){const ms=[...document.querySelectorAll('#minis input:checked')].map(i=>i.value).filter(v=>ROUND_MINIS.includes(v));return ms.length?ms:['hangman','anagrams','oddoneout','spotmistake'];}
+
+function buildStyled(){
+  const k=$('game').value, g=GAMES[k];
+  const level=$('level').value, topic=$('topic').value.trim()||'[TEMA]';
+  const focus=$('focus').value.trim(), words=listFrom($('words').value);
+  const items=$('items').value||g.def;
+  const sType=$('sourceType').value, source=$('source').value.trim();
+  const look=$('look').value.trim(), notes=$('notes').value.trim();
+  const L=[];
+  L.push(`Escribe el contenido y el diseño visual de un juego para mi clase de lengua española. Los alumnos son hispanohablantes. Responde con UN solo bloque de código \`\`\`json y nada más: ni HTML, ni JavaScript, ni explicaciones. Mi propia página convierte tu JSON en el juego terminado, así que no escribes código del juego. Las claves del JSON van en inglés, tal como aparecen abajo; los textos, en español.`);
+  L.push('');
+  L.push('# Contenido');
+  L.push(`- Juego: ${g.name}. ${g.desc}`);
+  L.push(`- Idioma: todo el contenido en español. ${SPANISH_RULES} Escribe las palabras con sus tildes; el juego deja que los alumnos las escriban sin tilde.`);
+  L.push(`- Nivel: ${LEVELS[level]} Todas las palabras, pistas y explicaciones deben corresponder a este nivel.`);
+  L.push(`- Tema: ${topic}.`);
+  if(focus) L.push(`- Foco lingüístico: ${focus}.`);
+  if(k==='boardgame') L.push(`- Cantidad: 16 tarjetas de pregunta.`);
+  else if(k==='categoryrace') L.push(`- Cantidad: ${$('categories').value} categorías, unas ${items} palabras en total.`);
+  else L.push(`- Cantidad: ${items} ${g.unit}.`);
+  if(words.length) L.push(`- Incluye: ${words.join(', ')}. Completa el resto con otras relacionadas.`);
+  if(g.clue) L.push(`- Pistas: ${CLUES[$('clueType').value]}.`);
+  if(g.pair) L.push(`- Cada pareja es: ${$('pairType').value} (los emoji sirven para los dibujos).`);
+  if(g.error){
+    L.push(`- Errores: ${ERR_TXT[$('errorType').value]}, como los que cometen de verdad los alumnos de este nivel.`);
+    const rm=$('realMistakes').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(rm.length){L.push(`- Basa las oraciones en estos errores reales de mis alumnos (mantén el error):`);rm.forEach(r=>L.push(`  • ${r}`));}
+  }
+  if(source) L.push(`- Arma el contenido a partir del material que está al final${sType?` (${sType})`:''}: prefiere su vocabulario y sus oraciones auténticas, y no contradigas sus datos.`);
+  if($('answers').checked) L.push(`- Los alumnos ven las respuestas y explicaciones al final, así que los textos de "why", "meaning" y "clue" deben ser claros y correctos.`);
+  L.push(`- Todo debe ser correcto: ortografía, una sola respuesta claramente correcta por ítem, español natural.`);
+  L.push('');
+  L.push('# Formato JSON');
+  L.push('{');
+  L.push('  "title": "título corto y atractivo",');
+  L.push('  "subtitle": "una línea corta",');
+  L.push('  "theme": { … ver Estilo … },');
+  L.push('  "items": [ … ]');
+  L.push('}');
+  ITEM_FMT[k].forEach(x=>L.push('- '+x));
+  if(g.minis){
+    L.push('- Usa estos juegos para las tarjetas/candados, mezclados:');
+    chosenMinis().forEach(m=>L.push(`  • "${m}": ${ROUND_FMT[m]}`));
+  }
+  L.push('');
+  L.push('# Estilo: aquí eres creativo');
+  L.push(look?`Convierte el estilo "${look}" en una identidad visual completa y original.`:`Inventa un estilo visual propio inspirado en el tema y conviértelo en una identidad visual completa.`);
+  MOOD[mood()].forEach(x=>L.push('- '+x));
+  L.push('"theme" tiene estas claves:');
+  L.push(mood()==='grown'?'- "deco": un emoji o símbolo discreto que combine con el estilo (p. ej. ◆ ✦ ❄ ☀), no una carita ni un juguete.':'- "deco": 1–2 emoji que combinen con el estilo.');
+  L.push('- "display" y "body": nombres de Google Fonts (display = títulos; body debe ser muy legible). Las dos deben tener tildes y ñ.');
+  L.push(mood()==='grown'?'- "radius": redondeo de las esquinas, de "0px" a "8px".':'- "radius": redondeo de las esquinas, p. ej. "0px" recto/retro, "18px" suave.');
+  L.push('- "light" y "dark": juegos de colores, cada uno {"bg", "card", "ink", "muted", "accent", "accent2", "line", "pattern"}. Colores hexadecimales. "ink" sobre "card" y sobre "bg" debe leerse fácil. En light, "accent" es un color de botón con texto blanco, así que debe ser bastante oscuro. "pattern" es un background-image de CSS sutil hecho solo con degradados, o "none".');
+  L.push('- "backdrop": un dibujo SVG decorativo detrás del juego, en el estilo: viewBox=\'0 0 1200 800\', formas simples (path, circle, rect, polygon, line), de 8 a 30 formas, con el centro bastante vacío. Colorea cada forma con fill=\'currentColor\' (= accent) o style=\'fill:var(--accent2)\', style=\'fill:var(--line)\', style=\'stroke:var(--muted)\', para que funcione en claro y oscuro. Sin texto, sin imágenes.');
+  L.push('- "emblem": un logo SVG pequeño para la pantalla de título, viewBox=\'0 0 100 100\', con las mismas reglas de color.');
+  L.push('- "css": CSS extra opcional para darle personalidad al estilo. Puedes cambiar: .bar (barra superior), .card, .start h1, .end h1, .btn, .btn.primary, .tile (fichas de letras), .chip (fichas de palabras), .key (teclas), .slot (casillas de letras), .opt (opciones), .mcard .b (dorso de carta de memoria), .mcard .f (frente), .wcell (casilla de wordle), .cwc.l (casilla de crucigrama), .wsc (letra de sopa de letras), .cat (caja de categoría), .lock, .sq (casilla del tablero), .feedback, .big-score. Cambia solo colores, bordes, sombras, fuentes, letter-spacing, text-transform, fondos y pequeñas animaciones al pasar el mouse; nunca tamaños, display, position ni el diseño. Usa las variables de color (var(--accent), etc.), no colores hexadecimales nuevos.');
+  L.push('- La legibilidad es lo primero: el estilo nunca debe dificultar la lectura.');
+  L.push('- Sin personajes, logos ni marcas con derechos de autor.');
+  L.push('');
+  L.push('Ejemplo de la forma de un theme (inventa tus propios colores, formas y fuentes; no copies estos):');
+  L.push('"theme": {"deco": "🌿", "display": "Fraunces", "body": "Source Sans 3", "radius": "6px",');
+  L.push(' "light": {"bg": "#f3f1e7", "card": "#fffdf6", "ink": "#1f2a1c", "muted": "#6b7363", "accent": "#2f6b3a", "accent2": "#b5763a", "line": "#d6d3c1", "pattern": "radial-gradient(circle at 20% 10%, #e5ecd8 0, transparent 40%)"},');
+  L.push(' "dark": {"bg": "#121a12", "card": "#1b241b", "ink": "#e6eadc", "muted": "#9aa68f", "accent": "#7cc48a", "accent2": "#d39a5f", "line": "#2f3a2e", "pattern": "none"},');
+  L.push(' "backdrop": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1200 800\'><path d=\'M0 700 Q300 610 600 700 T1200 690 V800 H0Z\' fill=\'currentColor\' opacity=\'.3\'/><circle cx=\'1060\' cy=\'120\' r=\'60\' style=\'fill:var(--accent2)\' opacity=\'.35\'/></svg>",');
+  L.push(' "emblem": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><path d=\'M50 8 C84 30 84 70 50 92 C16 70 16 30 50 8Z\' fill=\'currentColor\'/></svg>",');
+  L.push(' "css": ".start h1{letter-spacing:-.02em} .tile{box-shadow:0 3px 0 var(--accent2)}"}');
+  L.push('');
+  L.push('# Antes de responder');
+  L.push('- Revisa cada respuesta, la ortografía (tildes incluidas) y las cantidades.');
+  L.push('- El JSON debe ser válido: comillas dobles en claves y textos, sin comentarios, sin comas finales. Dentro del SVG y del CSS usa solo comillas simples.');
+  if(notes){L.push('');L.push('# Notas extra');L.push(notes);}
+  if(source){L.push('');L.push('# Material de partida');L.push('"""');L.push(source);L.push('"""');}
+  return L.join('\n');
+}
+
+/* --- leer la respuesta --- */
+function parseAnswer(text){
+  let t=String(text||'').trim();
+  if(!t) throw new Error('El cuadro está vacío. Pega primero la respuesta de la IA.');
+  const fence=t.match(/```(?:json|javascript|js)?\s*\n?([\s\S]*?)```/i);
+  if(fence) t=fence[1].trim();
+  if(/const\s+GAME\s*=/.test(t)){ return new Function(t+'\n;return GAME;')(); }
+  const a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a<0||b<a) throw new Error('No encuentro ningún JSON en la respuesta.');
+  const body=t.slice(a,b+1);
+  try{ return JSON.parse(body); }
+  catch(e1){
+    try{ return new Function('return ('+body+');')(); }
+    catch(e2){ throw new Error('El JSON está roto: '+e1.message); }
+  }
+}
+
+/* --- revisar los datos --- */
+const ES_LETTERS=/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/;
+const lettersES=s=>String(s).replace(/ñ/g,'\u0001').replace(/Ñ/g,'\u0002').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\u0001/g,'ñ').replace(/\u0002/g,'Ñ').toUpperCase().replace(/[^A-ZÑ]/g,'');
+function checkGame(G){
+  const ROUND=ROUND_MINIS, errs=[], warns=[];
+  const letters=lettersES;
+  const norm=s=>String(s).toLowerCase().trim();
+  function checkItem(game,it,where){
+    const e=m=>errs.push(`${where}: ${m}`);
+    if(!it||typeof it!=='object') return e('falta el ítem');
+    switch(game){
+      case 'hangman': case 'anagrams': case 'crossword': case 'wordsearch': case 'memory':
+        if(!it.word||!it.clue) e('necesita "word" y "clue"');
+        if(['crossword','wordsearch','anagrams'].includes(game)&&letters(it.word||'').length<2) e(`"${it.word}" es demasiado corta`);
+        if(['crossword','wordsearch'].includes(game)&&!ES_LETTERS.test(it.word||'')) warns.push(`${where}: "${it.word}" tiene espacios o símbolos; se quitan en la cuadrícula`);
+        break;
+      case 'wordle':{
+        if(!it.word||!it.clue) e('necesita "word" y "clue"');
+        const n=letters(it.word||'').length; if(n<3||n>8) e(`"${it.word}" debe tener de 3 a 8 letras`); if(!ES_LETTERS.test(it.word||'')) e(`"${it.word}" debe ser una sola palabra, solo letras`); break;}
+      case 'whatami':
+        if(!it.answer) e('necesita "answer"'); if(!Array.isArray(it.clues)||it.clues.length<3) e('necesita de 3 a 5 "clues"'); break;
+      case 'oddoneout':
+        if(!Array.isArray(it.words)||it.words.length!==4) e('necesita exactamente 4 "words"');
+        else if(it.words.filter(w=>norm(w)===norm(it.odd)).length!==1) e(`"odd" ("${it.odd}") debe ser exactamente una de las 4 palabras`);
+        if(!it.why) e('necesita "why"'); break;
+      case 'sentencescramble':
+        if(!it.sentence||String(it.sentence).trim().split(/\s+/).length<3) e('necesita una "sentence" de 3 o más palabras'); break;
+      case 'phrasereveal':
+        if(!it.phrase||!it.clue||!it.meaning) e('necesita "phrase", "clue" y "meaning"'); break;
+      case 'spotmistake':{
+        const m=String(it.s||'').match(/\[/g); if(!it.s||!m||m.length!==1||!/\[.+?\]/.test(it.s)) e('"s" necesita exactamente una [parte incorrecta] entre corchetes');
+        if(!it.fix) e('necesita "fix"'); break;}
+      default: e(`juego desconocido "${game}"`);
+    }
+  }
+  if(!G||typeof G!=='object') return {errs:['La respuesta no es un objeto JSON.'],warns};
+  if(!G.title) errs.push('necesita un "title"');
+  if(!Array.isArray(G.items)||!G.items.length) errs.push('necesita "items" (una lista)');
+  else if(G.game==='categoryrace'){
+    G.items.forEach((c,i)=>{if(!c.name||!Array.isArray(c.words)||c.words.length<2) errs.push(`items[${i}]: una categoría necesita "name" y 2 o más "words"`);});
+    const all=G.items.flatMap(c=>(c.words||[]).map(norm)); const d=all.filter((w,i)=>all.indexOf(w)!==i); if(d.length) errs.push('estas palabras están en dos categorías: '+[...new Set(d)].join(', '));
+  } else if(G.game==='escaperoom'||G.game==='boardgame'){
+    G.items.forEach((q,i)=>{if(!ROUND.includes(q.game)) errs.push(`items[${i}]: "game" debe ser uno de ${ROUND.join(', ')}`); else checkItem(q.game,q.item,`items[${i}] (${q.game})`);});
+    if(G.game==='escaperoom'){
+      if(!G.code) errs.push(`necesita un "code" con una letra por candado (${G.items.length} letras)`);
+      else if(letters(G.code).length!==G.items.length) errs.push(`"code" ("${G.code}") debe tener exactamente una letra por candado: ${G.items.length} letras`);
+      if(!G.story) warns.push('no hay "story"');
+    }
+  } else {
+    G.items.forEach((it,i)=>checkItem(G.game,it,`items[${i}]`));
+    const key=it=>norm(it&&(it.word||it.answer||it.phrase||it.sentence||it.s||it.odd)||'');
+    const ks=G.items.map(key); const d=ks.filter((x,i)=>x&&ks.indexOf(x)!==i); if(d.length) errs.push('repetidos: '+[...new Set(d)].join(', '));
+  }
+  const th=G.theme;
+  if(!th||!th.light||!th.dark) warns.push('no hay "theme" con colores "light" y "dark": se usan los colores por defecto');
+  else{
+    if(th.backdrop&&!/<svg[\s>]/i.test(th.backdrop)) warns.push('"backdrop" no es un SVG, así que se omite');
+    if(th.emblem&&!/<svg[\s>]/i.test(th.emblem)) warns.push('"emblem" no es un SVG, así que se usa el emoji');
+    if(!th.backdrop) warns.push('no hay dibujo de fondo ("backdrop")');
+  }
+  return {errs,warns};
+}
+
+/* --- motor --- */
+let ENGINE=null;
+async function getEngine(){
+  if(ENGINE) return ENGINE;
+  const bin=atob(ENGINE_B64), u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  ENGINE=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return ENGINE;
+}
+
+/* --- crear --- */
+let lastIssues=null;
+function report(cls,html){const r=$('report');r.className='report '+cls;r.innerHTML=html;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function makeGame(){
+  lastIssues=null; $('fixBtn').classList.add('hidden');
+  let G;
+  try{ G=parseAnswer($('answer').value); }
+  catch(e){ report('err',`<b>No puedo leer la respuesta.</b> ${esc(e.message)}`); lastIssues={parse:e.message}; $('fixBtn').classList.remove('hidden'); return null; }
+  const k=$('game').value;
+  noteAnswer(); FIT=fitGames(G); syncFit(); syncStale();
+  if(fitMismatch()){ report('err',`<b>${esc(shortName(k))} necesita otra respuesta de la IA.</b> Copia el prompt del Paso 1 para conseguirla. Esta respuesta sirve para: ${esc(fitList())}.`); return null; }
+  // el asistente decide los ajustes; la IA, solo el contenido y el estilo
+  Object.assign(G,{game:k,level:$('level').value,mode:document.querySelector('input[name=mode]:checked').value,lang:$('lang').value,
+    hints:$('hints').checked,review:$('answers').checked,timer:parseInt($('timer').value,10)||0,timerScope:$('timerScope').value});
+  if(!G.title) G.title=$('topic').value.trim()||GAMES[k].name;
+  if(k==='boardgame') G.squares=Math.max(16,Math.min(60,parseInt($('items').value,10)||30));
+  if(G.theme&&G.theme.css&&/<\/?style/i.test(G.theme.css)) G.theme.css=G.theme.css.replace(/<\/?style[^>]*>/gi,'');
+  const {errs,warns}=checkGame(G);
+  if(errs.length){
+    lastIssues={errs};
+    report('err',`<b>La respuesta de la IA tiene ${errs.length} problema${errs.length>1?'s':''}.</b> Copia el pedido de corrección, pégalo en el mismo chat de la IA y después pega aquí la respuesta nueva.<ul>${errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+(warns.length?`<ul class="warn">${warns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''));
+    $('fixBtn').classList.remove('hidden'); return null;
+  }
+  let engine; try{ engine=await getEngine(); }catch(e){ report('err','<b>Este navegador no puede abrir el motor del juego.</b> Prueba con una versión actual de Chrome, Edge, Firefox o Safari.'); return null; }
+  const data='const GAME = '+JSON.stringify(G,null,1).replace(/</g,'\\u003c')+';';
+  const html=engine.replace(/\/\/ ==== GAME DATA START ====[\s\S]*?\/\/ ==== GAME DATA END ====/,()=>'// ==== GAME DATA START ====\n'+data+'\n// ==== GAME DATA END ====')
+    .replace('<title>Class game</title>',()=>`<title>${String(G.title).replace(/[<&]/g,'')}</title>`);
+  const count=G.game==='categoryrace'?G.items.reduce((n,c)=>n+c.words.length,0)+' palabras':G.items.length+' ítems';
+  report('ok',`<b>Listo:</b> ${esc(fileName())} · ${count}`+(warns.length?`<ul class="warn">${warns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''));
+  return html;
+}
+$('buildBtn').onclick=async()=>{
+  const html=await makeGame(); if(!html) return;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+$('playBtn').onclick=async()=>{
+  const w=window.open('','_blank');
+  const html=await makeGame(); if(!html){ if(w) w.close(); return; }
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  if(w) w.location.href=url; else location.href=url;
+};
+$('fixBtn').onclick=async()=>{
+  if(!lastIssues) return;
+  const msg=lastIssues.parse
+    ? `Tu JSON no se puede leer (${lastIssues.parse}). Envía de nuevo el JSON completo y corregido, en un solo bloque \`\`\`json y nada más. Usa comillas dobles en claves y textos, sin comentarios, sin comas finales, y solo comillas simples dentro del SVG y del CSS.`
+    : `Tu JSON tiene estos problemas:\n${lastIssues.errs.map(x=>'- '+x).join('\n')}\n\nCorrígelos y envía de nuevo el JSON completo, en un solo bloque \`\`\`json y nada más. Deja todo lo demás igual.`;
+  try{await navigator.clipboard.writeText(msg);}catch(e){const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+  const el=$('toast2');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);
+};
+
+/* --- qué juegos sirven para la respuesta pegada --- */
+const WORD_GAMES=['crossword','wordsearch','hangman','anagrams','memory'];
+function fitGames(G){
+  if(!G||typeof G!=='object'||!Array.isArray(G.items)||!G.items.length) return null;
+  const it=G.items, all=f=>it.every(x=>x&&typeof x==='object'&&f(x)), ok=new Set();
+  if(all(x=>x.word&&x.clue)){ WORD_GAMES.forEach(k=>ok.add(k)); if(all(x=>{const w=String(x.word).trim();return ES_LETTERS.test(w)&&lettersES(w).length>=3&&lettersES(w).length<=8;})) ok.add('wordle'); }
+  if(all(x=>x.answer&&Array.isArray(x.clues))) ok.add('whatami');
+  if(all(x=>Array.isArray(x.words)&&x.odd)) ok.add('oddoneout');
+  if(all(x=>x.sentence)) ok.add('sentencescramble');
+  if(all(x=>x.phrase)) ok.add('phrasereveal');
+  if(all(x=>x.s&&x.fix)) ok.add('spotmistake');
+  if(all(x=>x.name&&Array.isArray(x.words))) ok.add('categoryrace');
+  if(all(x=>x.game&&x.item)){ ok.add('boardgame'); if(G.code) ok.add('escaperoom'); }
+  return ok.size?ok:null;
+}
+let FIT=null;
+const shortName=k=>GAMES[k].short||GAMES[k].name;
+function fitList(){return [...FIT].map(shortName).join(', ');}
+function fitMismatch(){return !!(FIT&&!FIT.has($('game').value)&&buildMode()==='styled');}
+function syncFit(){
+  [...$('game').options].forEach(o=>{const bad=FIT&&!FIT.has(o.value); o.textContent=GAMES[o.value].name+(bad?' · necesita respuesta nueva':''); o.classList.toggle('nofit',!!bad);});
+  const n=$('fitNote'), gf=$('gameFit');
+  if(!FIT){ n.className='fitnote'; n.innerHTML=''; gf.classList.add('hidden'); return; }
+  if(fitMismatch()){
+    n.className='fitnote';
+    n.innerHTML=`<b>${esc(shortName($('game').value))} necesita otra respuesta de la IA.</b> Copia el prompt del Paso 1 para conseguirla y pega aquí la respuesta nueva.<br>Esta respuesta sirve para: ${esc(fitList())}.<br><button class="btn" type="button" id="fitNoteCopy">Copiar prompt</button>`;
+    $('fitNoteCopy').onclick=()=>copyPrompt($('fitNoteCopy'));
+    gf.textContent='Tu respuesta del Paso 2 no sirve para este juego. Copia el prompt nuevo para conseguir otra respuesta.'; gf.classList.remove('hidden');
+  } else {
+    n.className='fitnote ok'; n.innerHTML=`Esta respuesta sirve para: <b>${esc(fitList())}</b>. Cambia de juego en la sección 01 y vuelve a crearlo; no hace falta pedirle nada a la IA.`;
+    gf.classList.add('hidden');
+  }
+}
+function readFit(){ noteAnswer(); let G=null; try{ G=parseAnswer($('answer').value); }catch(e){} FIT=fitGames(G); syncFit(); syncStale(); }
+async function copyPrompt(btn){
+  const t=$('out').value; copiedSnap=contentSnap();
+  try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();}
+  if(btn){const old=btn.textContent;btn.textContent='✓ Copiado';setTimeout(()=>btn.textContent=old,1400);}
+}
+let fitTimer=null;
+$('answer').addEventListener('input',()=>{clearTimeout(fitTimer);fitTimer=setTimeout(readFit,250);});
+$('game').addEventListener('change',()=>{
+  syncFit();
+  if(fitMismatch()){ $('fitDlgTxt').textContent=`Tu respuesta del Paso 2 sirve para: ${fitList()}. ${shortName($('game').value)} usa otro tipo de respuesta.`; try{$('fitDlg').showModal();}catch(e){} }
+});
+document.querySelectorAll('input[name=build]').forEach(r=>r.addEventListener('change',syncFit));
+$('fitCopy').onclick=()=>copyPrompt($('fitCopy'));
+$('fitOk').onclick=()=>$('fitDlg').close();
+
+/* --- ajustes de contenido cambiados después de recibir la respuesta --- */
+const CONTENT=[['topic','el tema'],['focus','el foco lingüístico'],['words','las palabras obligatorias'],['level','el nivel'],
+  ['clueType','el tipo de pista','clue'],['pairType','las parejas','pair'],['categories','la cantidad de categorías','cats'],
+  ['errorType','el tipo de error','error'],['realMistakes','los errores de tus alumnos','error'],['minis','los minijuegos','minis'],
+  ['sourceType','el material de partida'],['source','el material de partida'],['look','el estilo visual'],['mood','el tono'],['notes','las notas extra']];
+function contentSnap(){const o={};CONTENT.forEach(([f])=>o[f]=f==='minis'?[...document.querySelectorAll('#minis input:checked')].map(i=>i.value).join(','):String($(f).value).trim());return o;}
+let copiedSnap=null, answerSnap=null, lastAnswer='';
+function syncStale(){
+  const n=$('staleNote');
+  if(!FIT||!answerSnap||fitMismatch()){ n.innerHTML=''; return; }
+  const g=GAMES[$('game').value], now=contentSnap();
+  const changed=[...new Set(CONTENT.filter(([f,,need])=>(!need||g[need])&&now[f]!==answerSnap[f]).map(([,label])=>label))];
+  if(!changed.length){ n.innerHTML=''; return; }
+  const list=changed.length>1?changed.slice(0,-1).join(', ')+' y '+changed.at(-1):changed[0];
+  n.innerHTML=`<b>Cambiaste ${esc(list)} después de recibir esta respuesta.</b> El juego seguirá usando el contenido anterior`+(changed.includes('el nivel')?' (cambia la etiqueta del nivel, no las palabras)':'')+`. Para usar los ajustes nuevos, copia el prompt y pega aquí la respuesta nueva de la IA. También puedes crearlo con la respuesta anterior.<br><button class="btn" type="button" id="staleCopy">Copiar prompt</button>`;
+  $('staleCopy').onclick=()=>copyPrompt($('staleCopy'));
+}
+function noteAnswer(){ const a=$('answer').value.trim(); if(a===lastAnswer) return; lastAnswer=a; answerSnap=a?(copiedSnap||contentSnap()):null; }
+
+// init
+refreshPresets();
+if(lastGame===null){lastGame=$('game').value;}
+update();
+</script>
+</body>
+</html>

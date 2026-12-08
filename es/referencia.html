@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordDealer — Referencia (español)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='%232a6b52'/%3E%3Crect x='5' y='50' width='54' height='9' rx='4.5' fill='%23174633'/%3E%3Crect x='5.75' y='5.75' width='52.5' height='52.5' rx='9.5' fill='none' stroke='%23d9b65a' stroke-width='1.5'/%3E%3Ctext x='29' y='42' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='34' fill='%23f3ead2'%3EW%3C/text%3E%3Ctext x='51' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='11' fill='%23d9b65a'%3E4%3C/text%3E%3C/svg%3E">
+<script>(function(){var t;try{t=localStorage.getItem('wdes-ref-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#1f5a44;--felt-dot:#266a51;--head:#f3ead2;--head-muted:#cfe0d3;--paper:#fbf6e9;--card:#fffdf6;--ink:#2b2540;--muted:#6f6a5c;--rule:#e6dcc0;--gold:#b8912f;--gold-soft:#f3ebd3;--code:#f5eedb;
+  --tile:#f3e6c4;--tile-edge:#b9a679;--tile-ink:#2b2540;--c1:#e06b5b;--c2:#7fb8dc;--c3:#e9a0b3;--c4:#3e7fbf;
+  --serif:"Fraunces",Georgia,serif;--ui:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light}
+:root[data-theme=dark]{--felt:#0e241b;--felt-dot:#14301f;--head:#efe6cc;--head-muted:#9fb6a6;--paper:#131d18;--card:#18241e;--ink:#eee6cc;--muted:#a3b3a6;--rule:#2c3d33;--gold:#e0c06a;--gold-soft:#22332a;--code:#1c2a23;
+  --tile:#ece0bd;--tile-edge:#a8976b;--c1:#b8594c;--c2:#5f93b5;--c3:#b97f8f;--c4:#3a6d9e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 var(--ui)}
+a{color:var(--gold);font-weight:700}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--code);border:1px solid var(--rule);padding:0 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:0;white-space:pre-wrap;line-height:1.5;position:relative}
+.top{position:sticky;top:0;z-index:5;background:var(--felt);border-bottom:2px solid var(--gold)}
+.top-in{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:10px}
+.top .mini{display:flex;align-items:center;gap:8px;font:700 16px var(--serif);color:var(--head);text-decoration:none;white-space:nowrap}
+.top .mini svg{width:26px;height:26px}
+.top nav{flex:1;min-width:0;display:flex;overflow-x:auto;font:700 14px var(--ui);scrollbar-width:none;}
+.top nav::-webkit-scrollbar{display:none}
+.top nav.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.top nav a{padding:14px 6px;color:var(--head-muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.top nav a:hover{color:var(--head);border-bottom-color:var(--gold)}
+.tb{font:700 13px var(--ui);background:var(--tile);color:var(--tile-ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 var(--tile-edge);white-space:nowrap}
+.tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tile-edge)}
+header.hero{background-color:var(--felt);background-image:radial-gradient(var(--felt-dot) 1px,transparent 1.2px);background-size:6px 6px;color:var(--head)}
+.hero-in{max-width:1100px;margin:0 auto;padding:44px 20px 40px}
+.kicker{font:800 12px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--head-muted);margin:0 0 14px}
+h1{font:700 clamp(38px,6vw,62px)/1.05 var(--serif);margin:0 0 14px;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:.25em}
+h1 svg{width:1.1em;height:1.1em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+h1 .g{color:#d9b65a}
+.dek{font-size:19px;margin:0;max-width:44em;color:var(--head-muted)}
+main{max-width:1100px;margin:0 auto;padding:10px 20px 70px}
+section{padding-top:44px}
+h2{font:700 30px/1.2 var(--serif);margin:0 0 8px;padding-top:14px;border-top:4px solid var(--c,var(--c1));letter-spacing:-.01em}
+section:nth-of-type(4n+2) h2{--c:var(--c2)} section:nth-of-type(4n+3) h2{--c:var(--c3)} section:nth-of-type(4n+4) h2{--c:var(--c4)}
+h2 small{font:600 14px var(--ui);color:var(--muted);margin-left:10px;letter-spacing:0}
+h3{font:700 19px var(--serif);margin:22px 0 8px}
+p{margin:0 0 12px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:800 11.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:10px 12px 10px 0;vertical-align:top}
+td:first-child{font-weight:800;white-space:nowrap;width:1%}
+td.n{font-size:14px;color:var(--muted)}
+td pre{min-width:260px}
+ul.tight,ol.tight{margin:0 0 12px;padding-left:1.3em}
+ul.tight li,ol.tight li{margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.box{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:14px 18px}
+.box h3{margin-top:0}
+.box ul{margin:0;padding-left:1.2em;font-size:15px}
+.box p{font-size:15px}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;margin-right:8px;border-radius:5px;background:var(--tile);color:var(--tile-ink);box-shadow:0 3px 0 var(--tile-edge);font:700 13px var(--serif);vertical-align:2px}
+.pill{display:inline-block;font:800 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:var(--gold-soft);color:var(--muted);border:1px solid var(--rule)}
+.pill.rec{background:var(--felt);color:var(--head);border-color:var(--felt)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 14px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 10px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--tile);color:var(--tile-ink);box-shadow:0 3px 0 var(--tile-edge);font:700 15px var(--serif)}
+.links a{display:inline-block;margin:2px 6px 2px 0;padding:3px 11px;border-radius:6px;background:var(--gold-soft);border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:14px}
+.links a::after{content:" ↗";color:var(--muted)}
+.copy{position:absolute;top:5px;right:5px;font:700 11px var(--ui);background:var(--card);border:1px solid var(--rule);border-radius:4px;color:var(--muted);padding:2px 7px;cursor:pointer;opacity:0;transition:opacity .15s}
+pre:hover .copy,.copy:focus{opacity:1}
+footer{background:var(--felt);color:var(--head-muted);font-size:13px;text-align:center;padding:24px 20px 30px;border-top:2px solid var(--gold)}
+footer b{color:var(--head);font-family:var(--serif)}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.guide.two{grid-template-columns:1fr 1fr}
+.gstep{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px 14px 6px}
+.gstep h3{margin:4px 0 6px;display:flex;align-items:center}
+.gstep p{font-size:15px}
+.gstep.wide .ill{max-width:760px}
+.guide.two .ill{max-width:440px}
+.ill{display:block;width:100%;height:auto;border-radius:8px;background:var(--gold-soft);margin-bottom:8px}
+.ill .pg{fill:var(--card);stroke:var(--rule);stroke-width:2}
+.ill .fld{fill:var(--paper);stroke:var(--rule);stroke-width:2}
+.ill .dash{stroke-dasharray:5 4}
+.ill .ln{fill:var(--rule)}
+.ill .mu{fill:var(--muted)}
+.ill .ink{fill:var(--ink)}
+.ill .fe{fill:var(--felt)}
+.ill .tile{fill:var(--tile)}
+.ill .ac{fill:var(--gold)}
+.ill .c1{fill:var(--c1)}
+.ill .hi{fill:none;stroke:var(--c1);stroke-width:3;stroke-dasharray:6 4}
+.ill .arr{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ill .snd{fill:none;stroke:#1f2e24;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ill .cur{fill:var(--ink);stroke:var(--card);stroke-width:1.5}
+.ill text{font-family:var(--ui);font-weight:700;font-size:12px;fill:var(--ink)}
+.ill text.sm{font-size:10.5px}
+.ill text.mu{fill:var(--muted)}
+.ill text.lt{fill:var(--head)}
+.ill text.ti{fill:var(--tile-ink)}
+.ill text.on{fill:#1f2e24}
+.ill text.h{font-family:var(--serif);font-size:15px}
+.ill text.mono{font-family:var(--mono);font-weight:400;font-size:10.5px}
+@media (max-width:980px){.guide{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.guide,.guide.two{grid-template-columns:1fr}}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}.top .mini span{display:none}}
+@media (max-width:760px){td:first-child{white-space:normal}table,thead,tbody,tr,td{display:block;width:auto!important}thead{display:none}tr{border-bottom:1px solid var(--rule);padding:10px 0}td{border:0;padding:4px 0}td pre{min-width:0}}
+@media print{.top,.copy{display:none}header.hero,footer{background:none;color:#000}h1 .g{color:#000}section{break-inside:avoid-page}body{font-size:11pt}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <a class="mini" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span>WordDealer</span></a>
+  <nav aria-label="Contenido">
+    <a href="#start">Inicio</a><a href="#steps">Paso a paso</a><a href="#modes">Modos</a><a href="#form">El formulario</a><a href="#games">Juegos</a><a href="#spanish">Tildes y ñ</a><a href="#json">Formato</a><a href="#look">Estilo</a><a href="#play">Jugar</a><a href="#trouble">Problemas</a>
+  </nav>
+  <a class="tb" href="index.html" style="text-decoration:none">Abrir el asistente</a>
+  <button class="tb" id="theme" type="button">Oscuro</button>
+</div></div>
+
+<header class="hero"><div class="hero-in">
+  <p class="kicker">WordDealer · Juegos de clase en español · Referencia</p>
+  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span>Word<span class="g">Dealer</span> Referencia</span></h1>
+  <p class="dek">Cómo convertir un tema, un nivel y un estilo en un juego de palabras en español, listo para la clase, con cualquier IA.</p>
+</div></header>
+
+<main>
+
+<section id="start">
+  <h2>Inicio <small>los archivos y la idea básica</small></h2>
+  <div class="grid2">
+    <div class="box"><h3>Los archivos</h3><ul>
+      <li><b>index.html</b>: el asistente. Ábrelo en cualquier navegador. Funciona sin conexión, salvo las fuentes.</li>
+      <li><b>referencia.html</b>: esta página. Debe estar en la misma carpeta para que funcione el botón Ayuda.</li>
+      <li>El <b>motor de juegos</b> viene dentro del asistente: no hay nada más que instalar.</li>
+      <li>Cada juego que creas es <b>un archivo .html</b>. Doble clic para jugar; se comparte por correo, Drive o una página web.</li>
+    </ul></div>
+    <div class="box"><h3>Cómo funciona</h3><ul>
+      <li>Completa el formulario de la izquierda. El prompt de la derecha se actualiza mientras escribes.</li>
+      <li><b>Copiar prompt</b> y pégalo en un chat con una IA.</li>
+      <li>Recibes el juego como datos que el asistente convierte en archivo (Rápido) o como archivo terminado (Fabuloso).</li>
+      <li>Todo el contenido sale en español neutro (tú), con tildes, ñ y signos ¿ ¡.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="steps">
+  <h2>Paso a paso <small>del formulario a un juego listo</small></h2>
+  <p class="lead">El modo Rápido funciona con cualquier IA y da un juego que funciona siempre. Estos son todos los pasos, de principio a fin.</p>
+  <div class="guide">
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="El formulario con Rápido — cualquier IA elegido y un tema escrito">
+        <rect class="fe" x="0" y="0" width="320" height="190"/>
+        <rect class="pg" x="24" y="16" width="272" height="160" rx="10"/>
+        <rect class="fe" x="40" y="30" width="230" height="28" rx="6"/>
+        <rect class="tile" x="44" y="34" width="124" height="20" rx="4"/>
+        <text class="sm ti" x="106" y="48" text-anchor="middle">Rápido — cualquier IA</text>
+        <text class="sm lt" x="218" y="48" text-anchor="middle">Fabuloso</text>
+        <text class="sm" x="40" y="78">Tema</text>
+        <rect class="fld" x="40" y="84" width="240" height="26" rx="6"/>
+        <text x="50" y="102">los viajes</text>
+        <rect class="ink" x="112" y="90" width="2" height="14"/>
+        <text class="sm" x="40" y="128">Nivel</text>
+        <rect class="fld" x="40" y="134" width="100" height="26" rx="6"/>
+        <text x="50" y="152">B1</text>
+        <path class="arr" d="M122 144 l5 5 5 -5"/>
+        <text class="sm" x="160" y="128">Juego</text>
+        <rect class="fld" x="160" y="134" width="120" height="26" rx="6"/>
+        <text x="170" y="152">Ahorcado</text>
+        <path class="arr" d="M262 144 l5 5 5 -5"/>
+      </svg>
+      <h3><span class="k">1</span>Completa el formulario</h3>
+      <p>Elige el juego, el nivel y el tema. Deja el modo en <b>Rápido — cualquier IA</b>. Todo lo que dice “opcional” puede quedar vacío.</p>
+    </div>
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="El panel del prompt con el botón Copiar prompt resaltado">
+        <rect class="pg" x="20" y="14" width="280" height="162" rx="10"/>
+        <rect class="tile" x="36" y="26" width="52" height="18" rx="4"/>
+        <text class="sm ti" x="62" y="39" text-anchor="middle">Paso 1</text>
+        <text class="h" x="36" y="64">Copia el prompt</text>
+        <rect class="fld dash" x="36" y="74" width="248" height="56" rx="6"/>
+        <rect class="ln" x="46" y="84" width="200" height="5" rx="2"/>
+        <rect class="ln" x="46" y="96" width="222" height="5" rx="2"/>
+        <rect class="ln" x="46" y="108" width="170" height="5" rx="2"/>
+        <rect class="ln" x="46" y="120" width="190" height="5" rx="2"/>
+        <rect class="ac" x="36" y="140" width="112" height="26" rx="6"/>
+        <text class="on" x="92" y="157" text-anchor="middle">Copiar prompt</text>
+        <rect class="hi" x="30" y="134" width="124" height="38" rx="9"/>
+        <rect class="tile" x="166" y="144" width="72" height="18" rx="4"/>
+        <text class="sm ti" x="202" y="157" text-anchor="middle">✓ Copiado</text>
+        <path class="cur" transform="translate(142 160)" d="M0 0 L0 18 L5 13 L9 21 L12 19 L8 12 L14 12 Z"/>
+      </svg>
+      <h3><span class="k">2</span>Copia el prompt</h3>
+      <p>Haz clic en <b>Copiar prompt</b>, a la derecha del asistente. El asistente escribió todo el prompt por ti; no hace falta leerlo.</p>
+    </div>
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="Un chat con una IA, con el prompt pegado y el botón de enviar resaltado">
+        <rect class="pg" x="20" y="14" width="280" height="162" rx="10"/>
+        <path class="ln" d="M20 36 V24 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V36 Z"/>
+        <circle class="mu" cx="34" cy="25" r="3.5"/><circle class="mu" cx="46" cy="25" r="3.5"/><circle class="mu" cx="58" cy="25" r="3.5"/>
+        <text class="sm" x="160" y="29" text-anchor="middle">Cualquier chat con IA</text>
+        <text class="sm mu" x="34" y="100">Pega con Ctrl + V y envía</text>
+        <rect class="fld" x="34" y="110" width="222" height="52" rx="10"/>
+        <rect class="ln" x="46" y="122" width="170" height="5" rx="2"/>
+        <rect class="ln" x="46" y="134" width="190" height="5" rx="2"/>
+        <rect class="ln" x="46" y="146" width="120" height="5" rx="2"/>
+        <circle class="ac" cx="278" cy="136" r="13"/>
+        <path class="snd" d="M271 136 h13 M279 130 l6 6 -6 6"/>
+        <circle class="hi" cx="278" cy="136" r="19"/>
+        <path class="cur" transform="translate(284 146)" d="M0 0 L0 18 L5 13 L9 21 L12 19 L8 12 L14 12 Z"/>
+      </svg>
+      <h3><span class="k">3</span>Pégalo en cualquier IA</h3>
+      <p>Abre un chat con una IA (los enlaces debajo de <b>Copiar prompt</b> abren Claude, Gemini, DeepSeek o ChatGPT), pega el prompt y envíalo.</p>
+    </div>
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="La respuesta de la IA, un bloque de código, con su botón de copiar resaltado">
+        <rect class="pg" x="20" y="14" width="280" height="162" rx="10"/>
+        <path class="ln" d="M20 36 V24 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V36 Z"/>
+        <circle class="mu" cx="34" cy="25" r="3.5"/><circle class="mu" cx="46" cy="25" r="3.5"/><circle class="mu" cx="58" cy="25" r="3.5"/>
+        <text class="sm" x="160" y="29" text-anchor="middle">La respuesta de la IA</text>
+        <rect class="fld" x="34" y="46" width="252" height="88" rx="8"/>
+        <text class="mono mu" x="46" y="64">json</text>
+        <text class="mono" x="46" y="82">{ "title": "¡A viajar!",</text>
+        <text class="mono" x="46" y="98">  "items": [ … ],</text>
+        <text class="mono" x="46" y="114">  "theme": { … } }</text>
+        <rect class="tile" x="210" y="54" width="66" height="20" rx="4"/>
+        <text class="sm ti" x="243" y="68" text-anchor="middle">⧉ Copiar</text>
+        <rect class="hi" x="204" y="48" width="78" height="32" rx="7"/>
+        <path class="cur" transform="translate(270 72)" d="M0 0 L0 18 L5 13 L9 21 L12 19 L8 12 L14 12 Z"/>
+        <text class="sm mu" x="34" y="156">Un bloque de código. Cópialo entero.</text>
+      </svg>
+      <h3><span class="k">4</span>Copia la respuesta de la IA</h3>
+      <p>La IA responde con un bloque de código. Usa su botón <b>Copiar</b>, o selecciona toda la respuesta y cópiala. El texto extra alrededor del código no molesta.</p>
+    </div>
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="El cuadro Crea el juego con la respuesta pegada y el botón Crear y descargar resaltado">
+        <rect class="pg" x="20" y="14" width="280" height="162" rx="10"/>
+        <rect class="tile" x="36" y="26" width="52" height="18" rx="4"/>
+        <text class="sm ti" x="62" y="39" text-anchor="middle">Paso 2</text>
+        <text class="h" x="36" y="64">Crea el juego</text>
+        <rect class="fld" x="36" y="74" width="248" height="48" rx="6"/>
+        <text class="mono" x="46" y="92">{ "title": "¡A viajar!",</text>
+        <text class="mono" x="46" y="108">  "items": [ … ] }</text>
+        <rect class="ac" x="36" y="134" width="132" height="28" rx="6"/>
+        <text class="on" x="102" y="152" text-anchor="middle">Crear y descargar</text>
+        <rect class="pg" x="176" y="134" width="86" height="28" rx="6"/>
+        <text class="sm" x="219" y="152" text-anchor="middle">Jugar ahora</text>
+        <rect class="hi" x="30" y="128" width="144" height="40" rx="9"/>
+        <path class="cur" transform="translate(160 156)" d="M0 0 L0 18 L5 13 L9 21 L12 19 L8 12 L14 12 Z"/>
+      </svg>
+      <h3><span class="k">5</span>Pégala en el Paso 2 y crea el juego</h3>
+      <p>De vuelta en el asistente, pega la respuesta en <b>Paso 2: Crea el juego</b>, debajo del prompt. Haz clic en <b>Crear y descargar</b>.</p>
+    </div>
+
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="El archivo html descargado se abre como juego">
+        <path class="pg" d="M40 36 H92 L112 56 V138 H40 Z"/>
+        <path class="ln" d="M92 36 V56 H112 Z"/>
+        <rect class="ac" x="48" y="98" width="56" height="22" rx="4"/>
+        <text class="on" x="76" y="114" text-anchor="middle">.html</text>
+        <text class="sm" x="76" y="160" text-anchor="middle">los-viajes-ahorcado-b1.html</text>
+        <text class="sm mu" x="146" y="110" text-anchor="middle">doble clic</text>
+        <path class="arr" d="M122 86 H166 M158 78 l8 8 -8 8"/>
+        <rect class="fe" x="180" y="30" width="120" height="120" rx="10"/>
+        <text class="sm lt" x="240" y="54" text-anchor="middle">¡A viajar!</text>
+        <rect class="tile" x="194" y="76" width="20" height="24" rx="3"/><text class="ti" x="204" y="93" text-anchor="middle">A</text>
+        <rect class="tile" x="218" y="76" width="20" height="24" rx="3"/><text class="ti" x="228" y="93" text-anchor="middle">Ñ</text>
+        <rect class="tile" x="242" y="76" width="20" height="24" rx="3"/>
+        <rect class="tile" x="266" y="76" width="20" height="24" rx="3"/>
+        <rect class="ac" x="206" y="116" width="68" height="20" rx="4"/>
+        <text class="sm on" x="240" y="130" text-anchor="middle">Empezar</text>
+      </svg>
+      <h3><span class="k">6</span>Abre el archivo y juega</h3>
+      <p>El juego se guarda en tu carpeta de Descargas como un archivo .html. Doble clic para jugar, o envíaselo a un alumno. <b>Jugar ahora</b> lo abre directamente en una pestaña nueva.</p>
+    </div>
+
+  </div>
+
+  <h3 style="margin-top:30px">Si algo sale mal</h3>
+  <div class="guide two">
+    <div class="gstep">
+      <svg class="ill" viewBox="0 0 320 190" role="img" aria-label="Un informe de problemas con el botón Copiar pedido de corrección y una flecha hacia el chat con la IA">
+        <rect class="pg" x="20" y="16" width="280" height="96" rx="10"/>
+        <rect class="c1" x="20" y="16" width="7" height="96" rx="3"/>
+        <text x="40" y="40">La respuesta de la IA tiene 2 problemas.</text>
+        <circle class="mu" cx="44" cy="60" r="3"/><rect class="ln" x="54" y="57" width="200" height="6" rx="3"/>
+        <circle class="mu" cx="44" cy="80" r="3"/><rect class="ln" x="54" y="77" width="160" height="6" rx="3"/>
+        <rect class="ac" x="20" y="132" width="150" height="28" rx="6"/>
+        <text class="on" x="95" y="150" text-anchor="middle">Copiar pedido de corrección</text>
+        <rect class="hi" x="14" y="126" width="162" height="40" rx="9"/>
+        <path class="arr" d="M182 146 H212 M204 138 l8 8 -8 8"/>
+        <path class="pg" d="M226 124 H292 a8 8 0 0 1 8 8 V156 a8 8 0 0 1 -8 8 H244 L232 174 V164 H226 a8 8 0 0 1 -8 -8 V132 a8 8 0 0 1 8 -8 Z"/>
+        <rect class="ln" x="232" y="136" width="56" height="5" rx="2"/>
+        <rect class="ln" x="232" y="148" width="40" height="5" rx="2"/>
+        <text class="sm mu" x="259" y="186" text-anchor="middle">el mismo chat</text>
+      </svg>
+      <h3>El asistente lista problemas</h3>
+      <p>Haz clic en <b>Copiar pedido de corrección</b>, pégalo en el <b>mismo</b> chat de la IA y envíalo. Copia la respuesta nueva, pégala otra vez en el Paso 2 (en lugar de la anterior) y haz clic en <b>Crear y descargar</b>.</p>
+    </div>
+    <div class="box">
+      <h3>Otros problemas</h3>
+      <ul>
+        <li><b>Jugar ahora no hace nada:</b> el navegador bloqueó la pestaña nueva. Usa <b>Crear y descargar</b>.</li>
+        <li><b>La IA responde con código del juego o una explicación larga:</b> cópiala igual y pégala en el Paso 2. Si el asistente no puede leerla, usa <b>Copiar pedido de corrección</b>.</li>
+        <li><b>La IA se corta a la mitad:</b> escribe “continúa” en el mismo chat y después copia toda la respuesta.</li>
+      </ul>
+      <p style="margin-top:10px">Más soluciones en <a href="#trouble">Problemas</a>.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px">Modo Fabuloso <small style="font:600 14px var(--ui);color:var(--muted)">un juego único, para una IA potente</small></h3>
+  <div class="gstep wide">
+    <svg class="ill" viewBox="0 0 660 170" role="img" aria-label="Copia el prompt, pégalo en una IA potente y recibe un archivo html">
+      <rect class="pg" x="16" y="20" width="170" height="110" rx="10"/>
+      <rect class="fld dash" x="30" y="34" width="142" height="40" rx="5"/>
+      <rect class="ln" x="40" y="44" width="110" height="5" rx="2"/>
+      <rect class="ln" x="40" y="56" width="90" height="5" rx="2"/>
+      <rect class="ac" x="30" y="88" width="110" height="26" rx="6"/>
+      <text class="on" x="85" y="105" text-anchor="middle">Copiar prompt</text>
+      <text class="sm" x="101" y="156" text-anchor="middle">1 · Copia el prompt</text>
+      <path class="arr" d="M198 75 H236 M228 67 l8 8 -8 8"/>
+      <rect class="pg" x="246" y="20" width="170" height="110" rx="10"/>
+      <path class="ln" d="M246 40 V30 a10 10 0 0 1 10 -10 H406 a10 10 0 0 1 10 10 V40 Z"/>
+      <text class="sm" x="331" y="64" text-anchor="middle">Claude · ChatGPT · Gemini</text>
+      <rect class="tile" x="291" y="74" width="80" height="18" rx="4"/>
+      <text class="sm ti" x="331" y="87" text-anchor="middle">plan pago</text>
+      <rect class="fld" x="260" y="100" width="142" height="20" rx="8"/>
+      <text class="sm" x="331" y="156" text-anchor="middle">2 · Pégalo en una IA potente</text>
+      <path class="arr" d="M428 75 H466 M458 67 l8 8 -8 8"/>
+      <path class="pg" d="M520 22 H572 L592 42 V128 H520 Z"/>
+      <path class="ln" d="M572 22 V42 H592 Z"/>
+      <rect class="ac" x="528" y="88" width="56" height="22" rx="4"/>
+      <text class="on" x="556" y="104" text-anchor="middle">.html</text>
+      <text class="sm" x="556" y="156" text-anchor="middle">3 · Recibe el juego como archivo</text>
+    </svg>
+    <p>Elige <b>Fabuloso — IA potente</b> en la sección 01. Copia el prompt y pégalo en una IA potente como Claude, ChatGPT o Gemini (las versiones pagas funcionan mejor). La IA devuelve el juego como archivo .html. Si en cambio muestra código en el chat, escribe: <i>Envíamelo como archivo .html.</i></p>
+  </div>
+
+  <div class="grid2" style="margin-top:26px">
+    <div class="box"><h3>Lo que decide el asistente</h3><ul>
+      <li>En vivo o individual, idioma de las instrucciones, pistas, repaso y temporizador salen del formulario en el momento en que haces clic en Crear. También el juego, si la respuesta sirve para él.</li>
+      <li>Puedes cambiar estos ajustes después de que la IA responda y volver a crear el juego sin pedirle nada.</li>
+      <li>Incluso puedes cambiar a otro juego que use los mismos ítems. Mira <a href="#reuse">Una respuesta, varios juegos</a>.</li>
+    </ul></div>
+    <div class="box"><h3>Lo que revisa el asistente</h3><ul>
+      <li>JSON roto, palabras o pistas que faltan, repetidos.</li>
+      <li>El intruso: exactamente 4 palabras y una intrusa. Encuentra el error: exactamente una <code>[parte incorrecta]</code>. Sala de escape: una letra del código por candado.</li>
+      <li>Si falta el theme, el fondo o el emblema, solo avisa; el juego se crea igual.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="modes">
+  <h2>Modos de creación <small>sección 01 del formulario</small></h2>
+  <table><thead><tr><th>Modo</th><th>Qué hace la IA</th><th>Qué IA</th><th>Qué recibes</th></tr></thead><tbody>
+    <tr><td><span class="k">1</span>Rápido — cualquier IA <span class="pill rec">recomendado</span></td><td>Escribe el contenido y un estilo original: colores, fuentes, un fondo dibujado, un emblema y CSS extra. No escribe código del juego.</td><td class="n">Cualquier chat con IA, también los gratuitos: Claude, Gemini, DeepSeek, ChatGPT.</td><td>Un bloque de JSON. Pégalo en <b>Paso 2: Crea el juego</b> y el asistente arma el archivo.</td></tr>
+    <tr><td><span class="k">2</span>Fabuloso — IA potente</td><td>Diseña y programa el juego entero desde cero.</td><td class="n">Una IA potente como Claude, ChatGPT o Gemini; las versiones pagas funcionan mejor. Las gratuitas suelen enviar código que no funciona.</td><td>Un archivo .html único. Tarda más.</td></tr>
+  </tbody></table>
+  <p class="lead" style="margin-top:12px">Rápido usa un motor probado, así que la lógica del juego siempre funciona. En Fabuloso, la IA escribe la lógica por su cuenta.</p>
+</section>
+
+<section id="form">
+  <h2>El formulario <small>secciones 01 a 07</small></h2>
+  <table><thead><tr><th>Campo</th><th>Qué hace</th></tr></thead><tbody>
+    <tr><td>Juego</td><td>Uno de 14 juegos (mira <a href="#games">Juegos</a>). La descripción debajo explica el juego.</td></tr>
+    <tr><td>Nombre del archivo</td><td>Nombre del archivo terminado. Déjalo vacío para uno automático: <code>tema-juego-nivel.html</code>, p. ej. <code>la-cocina-crucigrama-b1.html</code>.</td></tr>
+    <tr><td>Nivel</td><td>De A1 (muy fácil) a C2 (experto). Define el vocabulario, el largo de las oraciones y la complejidad de cada ítem. En la sopa de letras también define las direcciones (mira <a href="#games">Juegos</a>).</td></tr>
+    <tr><td>Cantidad de …</td><td>Cuántas palabras, parejas, oraciones, rondas o candados. La etiqueta cambia con el juego.</td></tr>
+    <tr><td>Tema</td><td>De qué trata el juego.</td></tr>
+    <tr><td>Foco lingüístico</td><td>Opcional: tildes, uso de b y v, verbos irregulares, sinónimos…</td></tr>
+    <tr><td>Palabras obligatorias</td><td>Opcional: una por línea o separadas por comas. La IA completa el resto.</td></tr>
+    <tr><td>Material de partida</td><td>Opcional: pega un artículo, una transcripción o un guion. La IA toma vocabulario y oraciones de ahí. Un enlace de YouTube solo no sirve; pega su transcripción.</td></tr>
+    <tr><td>Modalidad</td><td><b>En vivo por Zoom</b>: texto grande y botones grandes; tú haces clic mientras el alumno responde en voz alta. <b>Individual / tarea</b>: el alumno juega y escribe en computadora o celular.</td></tr>
+    <tr><td>Idioma de las instrucciones</td><td>Español (por defecto) o inglés, para los botones y las instrucciones. El contenido siempre va en español.</td></tr>
+    <tr><td>Pistas</td><td>Agrega un botón Pista. Usar una pista reduce a la mitad los puntos de esa ronda.</td></tr>
+    <tr><td>Respuestas y explicaciones</td><td>La pantalla final muestra cada respuesta con una explicación breve.</td></tr>
+    <tr><td>Temporizador</td><td>Segundos; 0 lo desactiva. Cuenta para cada ronda o para todo el juego. Aparece un botón Pausa.</td></tr>
+    <tr><td>Ajustes del juego</td><td>Solo los del juego elegido: tipo de pista, tipo de parejas, cantidad de categorías, tipo de error y errores reales de tus alumnos, o los minijuegos de un combinado.</td></tr>
+    <tr><td>Estilo visual</td><td>Escribe un estilo, haz clic en una sugerencia o prueba <b>Sorpréndeme</b>. Si lo dejas vacío, la IA inventa uno a partir del tema.</td></tr>
+    <tr><td>Tono</td><td><b>Adulto</b> para adolescentes y adultos (sobrio, tipo revista). <b>Divertido</b> para niños.</td></tr>
+    <tr><td>Notas extra</td><td>Cualquier otra cosa, p. ej. <i>el grupo es de 5.º grado; usar ejemplos de fútbol</i>.</td></tr>
+  </tbody></table>
+  <h3>Botones del panel del prompt</h3>
+  <table><tbody>
+    <tr><td>Copiar prompt</td><td>Copia el prompt completo.</td></tr>
+    <tr><td>Pégalo en</td><td>Abre Claude, Gemini, DeepSeek o ChatGPT en una pestaña nueva.</td></tr>
+    <tr><td>Borrar todo</td><td>Vacía el formulario.</td></tr>
+    <tr><td>Ayuda</td><td>Arriba del asistente. Abre esta referencia.</td></tr>
+    <tr><td>Formularios guardados</td><td><b>Guardar este formulario</b> lo guarda con un nombre; elígelo de la lista para cargarlo de nuevo; <b>Olvidar este formulario</b> lo borra. Se guarda en este navegador y en este dispositivo.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="games">
+  <h2>Juegos <small>14 juegos en 5 grupos</small></h2>
+  <table><thead><tr><th>Juego</th><th>Qué hacen los alumnos</th><th>Ajustes</th><th>Por defecto</th></tr></thead><tbody>
+    <tr><td>Crucigrama</td><td>Completar una cuadrícula numerada con pistas horizontales y verticales. La pista actual aparece sobre la cuadrícula, con flechas ‹ › para pasar de una a otra. Comprobar, Mostrar palabra, Mostrar respuesta.</td><td class="n">Tipo de pista</td><td class="n">10 palabras</td></tr>
+    <tr><td>Sopa de letras</td><td>Encontrar palabras escondidas arrastrando o haciendo clic en la primera y la última letra. La lista muestra pistas. Cada palabra encontrada se resalta con un color. A1–A2: horizontal y vertical; B1: suma diagonales; B2 en adelante: también al revés.</td><td class="n">Tipo de pista</td><td class="n">10 palabras</td></tr>
+    <tr><td>Ahorcado</td><td>Adivinar la palabra letra por letra a partir de una pista. El dibujo cambia según el estilo.</td><td class="n">Tipo de pista</td><td class="n">8 palabras</td></tr>
+    <tr><td>Tipo Wordle</td><td>Adivinar la palabra en 6 intentos con colores verde, amarillo y gris.</td><td class="n">Tipo de pista</td><td class="n">6 rondas</td></tr>
+    <tr><td>Memoria</td><td>Dar vuelta dos cartas a la vez para encontrar las parejas.</td><td class="n">Parejas</td><td class="n">8 parejas</td></tr>
+    <tr><td>"¿Qué soy?"</td><td>Las pistas aparecen de a una; cuantas menos se usen, más puntos (de 5 a 1).</td><td class="n">—</td><td class="n">8 acertijos</td></tr>
+    <tr><td>El intruso</td><td>Elegir la palabra que no pertenece y ver qué une a las otras tres.</td><td class="n">—</td><td class="n">8 grupos</td></tr>
+    <tr><td>Carrera de categorías</td><td>Ordenar fichas de palabras en cajas de categorías contra el reloj.</td><td class="n">Cantidad de categorías</td><td class="n">15 palabras</td></tr>
+    <tr><td>Anagramas</td><td>Ordenar fichas de letras para formar la palabra.</td><td class="n">—</td><td class="n">10 palabras</td></tr>
+    <tr><td>Ordenar la oración</td><td>Poner las fichas de palabras en el orden correcto.</td><td class="n">—</td><td class="n">8 oraciones</td></tr>
+    <tr><td>Frase oculta</td><td>Adivinar letras para descubrir un refrán o una expresión, y después ver su significado y un ejemplo.</td><td class="n">—</td><td class="n">6 frases</td></tr>
+    <tr><td>Encuentra el error</td><td>Hacer clic en la única palabra incorrecta de cada oración y ver la corrección y por qué.</td><td class="n">Tipo de error, errores de tus alumnos</td><td class="n">10 oraciones</td></tr>
+    <tr><td>Sala de escape</td><td>Resolver una cadena de candados; cada uno da una letra del código final.</td><td class="n">Minijuegos incluidos</td><td class="n">4 candados</td></tr>
+    <tr><td>Juego de mesa</td><td>Tirar el dado, subir escaleras, bajar por serpientes; las casillas de pregunta abren tareas cortas. De 1 a 4 jugadores.</td><td class="n">Minijuegos incluidos</td><td class="n">30 casillas</td></tr>
+  </tbody></table>
+  <h3>Tipos de pista, parejas y errores</h3>
+  <div class="grid3">
+    <div class="box"><h3>Tipo de pista</h3><ul><li>Definición, adecuada al nivel</li><li>Sinónimo</li><li>Oración para completar con ____</li><li>Traducción al inglés</li></ul></div>
+    <div class="box"><h3>Parejas (memoria)</h3><ul><li>Palabra ↔ definición</li><li>Palabra ↔ sinónimo</li><li>Palabra ↔ antónimo</li><li>Mitades de un refrán o expresión</li><li>Palabra ↔ inglés</li><li>Palabra ↔ dibujo (emoji)</li></ul></div>
+    <div class="box"><h3>Tipo de error</h3><ul><li>Ortografía: tildes, b/v, h, g/j, c/s/z, ll/y</li><li>Gramática: concordancia, tiempos verbales, queísmo y dequeísmo</li><li>Vocabulario / uso de palabras</li><li>Mixto</li></ul></div>
+  </div>
+</section>
+
+<section id="spanish">
+  <h2>Tildes y ñ <small>cómo los trata el juego</small></h2>
+  <div class="grid2">
+    <div class="box"><h3>La ñ es una letra más</h3><ul>
+      <li>Todos los teclados en pantalla (ahorcado, Wordle, frase oculta) tienen la tecla <b>Ñ</b>.</li>
+      <li>En el crucigrama, la sopa de letras y los anagramas, la Ñ ocupa su propia casilla: <i>año</i> no es lo mismo que <i>ano</i>.</li>
+      <li>La sopa de letras también usa la Ñ para rellenar.</li>
+    </ul></div>
+    <div class="box"><h3>Las tildes son opcionales al jugar</h3><ul>
+      <li>Al comparar, á é í ó ú ü cuentan como vocales simples: el alumno puede escribir <i>camion</i> y vale <i>camión</i>.</li>
+      <li>En el ahorcado y la frase oculta, la letra se descubre con su tilde: al tocar la O aparece <b>CAMIÓN</b>.</li>
+      <li>En el crucigrama, la sopa de letras y los anagramas, las casillas muestran la vocal sin tilde; la pista y el repaso final muestran la palabra completa.</li>
+      <li>Para practicar tildes de verdad, usa <b>Encuentra el error</b> con el tipo <b>Ortografía</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="json">
+  <h2>Formato de la respuesta <small>lo que devuelve la IA en modo Rápido</small></h2>
+  <p class="lead">Casi nunca lo necesitas: el prompt ya se lo explica a la IA. Sirve si quieres editar una respuesta a mano antes de crear el juego. Las claves van en inglés; los textos, en español.</p>
+  <pre>{
+  "title": "Del molde a la mesa",
+  "subtitle": "Palabras del hormigón",
+  "theme": { … ver Estilo … },
+  "items": [
+    {"word": "encofrado", "clue": "molde que sostiene el hormigón fresco"},
+    {"word": "verter", "clue": "hacer caer un líquido dentro de algo"}
+  ]
+}</pre>
+  <h3>Ítems de cada juego</h3>
+  <table><thead><tr><th>Juego</th><th>Cada ítem</th></tr></thead><tbody>
+    <tr><td>Crucigrama, sopa de letras, ahorcado, anagramas</td><td><pre>{"word": "encofrado", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Crucigrama y sopa de letras: pistas de 12 palabras como máximo, para que la lista se lea fácil.</p></td></tr>
+    <tr><td>Tipo Wordle</td><td><pre>{"word": "molde", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Una sola palabra, solo letras (con tildes y ñ), de 3 a 8 letras (mejor 5).</p></td></tr>
+    <tr><td>Memoria</td><td><pre>{"word": "...", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Opcional en el nivel superior: <code>"labels": ["Palabra", "Significado"]</code> nombra los dos tipos de carta.</p></td></tr>
+    <tr><td>"¿Qué soy?"</td><td><pre>{"answer": "hormigón", "alts": ["concreto"], "clues": ["Soy…", "…5 pistas, la más difícil primero"]}</pre></td></tr>
+    <tr><td>El intruso</td><td><pre>{"words": ["roble", "pino", "acero", "abedul"], "odd": "acero", "why": "los demás son árboles"}</pre></td></tr>
+    <tr><td>Ordenar la oración</td><td><pre>{"sentence": "Llenamos el molde el lunes.", "alts": ["El lunes llenamos el molde."], "tip": "el tiempo puede ir al principio"}</pre></td></tr>
+    <tr><td>Frase oculta</td><td><pre>{"phrase": "más vale tarde que nunca", "clue": "refrán", "meaning": "...", "example": "..."}</pre></td></tr>
+    <tr><td>Encuentra el error</td><td><pre>{"s": "Ayer [haiga] llovido mucho.", "fix": "había", "why": "..."}</pre></td></tr>
+    <tr><td>Carrera de categorías</td><td><pre>{"name": "Materiales", "words": ["hormigón", "acero", "roble"]}</pre><p class="n" style="margin:6px 0 0">Cada ítem es una categoría. Una palabra va en una sola categoría.</p></td></tr>
+    <tr><td>Sala de escape</td><td><pre>{"game": "hangman", "item": {"word": "...", "clue": "..."}}</pre><p class="n" style="margin:6px 0 0">Cada ítem es un candado con cualquier juego de rondas. Nivel superior: <code>"story"</code> y <code>"code"</code> con una letra por candado (puede tener Ñ).</p></td></tr>
+    <tr><td>Juego de mesa</td><td><pre>{"game": "oddoneout", "item": {…}}</pre><p class="n" style="margin:6px 0 0">Cada ítem es una tarjeta de pregunta (16 es un buen número). La cantidad de casillas sale del formulario.</p></td></tr>
+  </tbody></table>
+  <h3 id="reuse">Una respuesta, varios juegos</h3>
+  <p class="lead">Al hacer clic en Crear, el juego sale del formulario y solo el contenido sale de la respuesta de la IA. Así que puedes pegar una respuesta, crear el juego, cambiar de juego y crearlo otra vez sin pedirle nada a la IA. Funciona cuando el juego nuevo usa el mismo tipo de ítems.</p>
+  <p>El asistente lo comprueba por ti. Cuando hay una respuesta en el Paso 2, los juegos para los que no sirve aparecen en gris en la lista <b>Juego</b>, marcados <i>necesita respuesta nueva</i>, y el cuadro del Paso 2 lista los juegos para los que sí sirve. Si eliges un juego en gris, un mensaje explica que necesita una respuesta nueva y ofrece <b>Copiar prompt</b>: el prompt ya está actualizado para el juego nuevo.</p>
+  <div class="grid2">
+    <div class="box"><h3>Cambia libremente</h3><p>Todos estos juegos usan ítems <code>{"word", "clue"}</code>:</p><ul>
+      <li>Crucigrama, sopa de letras, ahorcado, anagramas, memoria</li>
+      <li><b>Tipo Wordle</b> también, si cada palabra es una sola palabra de 3 a 8 letras. Si no, el asistente lista el problema.</li>
+    </ul></div>
+    <div class="box"><h3>Pídele otra respuesta a la IA</h3><p>Estos juegos usan sus propios ítems, así que la respuesta de otro juego da errores:</p><ul>
+      <li>"¿Qué soy?", el intruso, ordenar la oración, frase oculta, encuentra el error, carrera de categorías, sala de escape, juego de mesa</li>
+      <li>Copia un prompt nuevo y envíaselo a la IA. Se puede pegar en el mismo chat.</li>
+    </ul></div>
+  </div>
+  <h3>Bueno saber</h3>
+  <ul class="tight">
+    <li>La cantidad de ítems sale de la respuesta, no del formulario: una respuesta de crucigrama de 16 palabras da un ahorcado de 16 rondas.</li>
+    <li>El estilo (colores, fuentes, dibujos) pasa a todos los juegos.</li>
+    <li>La memoria funciona mejor con pistas cortas; las largas llenan demasiado las cartas.</li>
+    <li>El crucigrama y la sopa de letras quitan espacios y guiones: <i>tren bala</i> queda TRENBALA.</li>
+    <li>En vivo o individual, el idioma de las instrucciones, las pistas, las respuestas al final y el temporizador también se pueden cambiar entre una creación y otra.</li>
+  </ul>
+  <h3>Ajustes que necesitan una respuesta nueva</h3>
+  <p>Algunos ajustes cambian lo que escribe la IA, así que volver a crear el juego no los cambia: tema, foco lingüístico, palabras obligatorias, cantidad de ítems, tipo de pista, parejas, cantidad de categorías, tipo de error, errores de tus alumnos, minijuegos, material de partida, estilo visual, tono y notas extra. También el nivel: al volver a crear cambia la etiqueta del nivel y las direcciones de la sopa de letras, pero las palabras quedan en el nivel para el que las escribió la IA.</p>
+  <p>Si cambias uno de estos ajustes después de pegar una respuesta, el cuadro del Paso 2 te dice cuál y ofrece <b>Copiar prompt</b>. Igual puedes crear el juego con la respuesta anterior.</p>
+</section>
+
+<section id="look">
+  <h2>Estilo <small>la parte "theme" de la respuesta</small></h2>
+  <table><thead><tr><th>Clave</th><th>Qué hace</th><th>Ejemplo</th></tr></thead><tbody>
+    <tr><td>deco</td><td>1–2 emoji en la barra superior y en las tarjetas.</td><td><code>"🧱"</code></td></tr>
+    <tr><td>display, body</td><td>Google Fonts para títulos y para texto. Deben tener tildes y ñ.</td><td><code>"Archivo Black"</code>, <code>"Nunito"</code></td></tr>
+    <tr><td>radius</td><td>Redondeo de las esquinas.</td><td><code>"0px"</code> recto, <code>"18px"</code> suave</td></tr>
+    <tr><td>light, dark</td><td>Dos juegos de colores: <code>bg</code>, <code>card</code>, <code>ink</code>, <code>muted</code>, <code>accent</code>, <code>accent2</code>, <code>line</code>, <code>pattern</code>. Cada juego tiene un botón Claro/Oscuro y empieza en claro.</td><td><pre>{"bg": "#e9e6e1", "card": "#f8f7f4",
+ "ink": "#22211f", "accent": "#b4462b", …}</pre></td></tr>
+    <tr><td>pattern</td><td>Fondo sutil hecho con degradados CSS, o <code>"none"</code>.</td><td><code>"repeating-linear-gradient(…)"</code></td></tr>
+    <tr><td>backdrop</td><td>Dibujo SVG detrás del juego. Las formas coloreadas con <code>currentColor</code> o <code>var(--accent2)</code> siguen el modo claro u oscuro. <code>bdop</code> opcional en light/dark define su intensidad (por defecto <code>.55</code>).</td><td><pre>"&lt;svg viewBox='0 0 1200 800'&gt;…&lt;/svg&gt;"</pre></td></tr>
+    <tr><td>emblem</td><td>Logo SVG pequeño en las pantallas de inicio y final, en lugar del emoji.</td><td><pre>"&lt;svg viewBox='0 0 100 100'&gt;…&lt;/svg&gt;"</pre></td></tr>
+    <tr><td>css</td><td>Estilos extra para botones, fichas, tarjetas y títulos: solo colores, bordes, sombras y fuentes.</td><td><pre>".start h1{text-transform:uppercase}"</pre></td></tr>
+  </tbody></table>
+</section>
+
+<section id="play">
+  <h2>Jugar <small>dentro del archivo .html terminado</small></h2>
+  <table><thead><tr><th>Control</th><th>Qué hace</th></tr></thead><tbody>
+    <tr><td>Pantalla de inicio</td><td>Título, nivel, emblema e instrucciones breves. <b>Empezar</b> inicia el juego.</td></tr>
+    <tr><td>Barra superior</td><td>Puntaje, progreso y temporizador, con una línea de progreso que se llena mientras juegas. Botón Claro/Oscuro, que se recuerda en ese dispositivo.</td></tr>
+    <tr><td>Ajuste a la pantalla</td><td>El juego entra en la pantalla de una computadora o un celular. Solo se desplaza la zona de juego; los botones quedan en una barra abajo. En el celular, el crucigrama deja la pista actual arriba y la lista de pistas debajo de la cuadrícula.</td></tr>
+    <tr><td>Modo en vivo</td><td>Texto grande para compartir pantalla. Los botones <b>✓ Bien</b> y <b>✗ Mal</b> te dejan marcar lo que el alumno responde en voz alta.</td></tr>
+    <tr><td>Modo individual</td><td>Casillas para escribir, respuesta inmediata y una pantalla final con resultados.</td></tr>
+    <tr><td>Pista · Mostrar respuesta</td><td><b>Pista</b> aparece si las pistas están activadas y reduce a la mitad los puntos de la ronda. <b>Mostrar respuesta</b> revela la respuesta.</td></tr>
+    <tr><td>Pausa</td><td>Aparece con el temporizador. Tapa la pantalla hasta que vuelvas a hacer clic.</td></tr>
+    <tr><td>Pantalla final</td><td>Puntaje, un repaso de cada respuesta (si está activado) y <b>Jugar de nuevo</b>, con los ítems en otro orden.</td></tr>
+    <tr><td>Editar un juego</td><td>Abre el .html en un editor de texto: todo el contenido está en un bloque al principio del script, entre <code>GAME DATA START</code> y <code>GAME DATA END</code>.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="trouble">
+  <h2>Problemas</h2>
+  <table><thead><tr><th>Problema</th><th>Solución</th></tr></thead><tbody>
+    <tr><td>"No puedo leer la respuesta"</td><td>El JSON de la IA está roto. Haz clic en <b>Copiar pedido de corrección</b> y envíalo al mismo chat.</td></tr>
+    <tr><td>Una lista de problemas</td><td>Lo mismo: <b>Copiar pedido de corrección</b>, pega la respuesta nueva y vuelve a crear el juego.</td></tr>
+    <tr><td>"Necesita otra respuesta de la IA"</td><td>La respuesta del Paso 2 se hizo para otro tipo de juego. Haz clic en <b>Copiar prompt</b>, envíalo a la IA y pega la respuesta nueva. O vuelve a un juego para el que sí sirve (el cuadro del Paso 2 los lista).</td></tr>
+    <tr><td>Fabuloso: la IA pega código</td><td>Pídele en el mismo chat: <i>Envíamelo como archivo .html.</i></td></tr>
+    <tr><td>Fabuloso: página en blanco o trabada</td><td>La IA no pudo escribir código que funcione. Usa Rápido con los mismos ajustes.</td></tr>
+    <tr><td>Jugar ahora no hace nada</td><td>El navegador bloqueó la pestaña nueva. Permite las ventanas emergentes para la página, o usa Crear y descargar.</td></tr>
+    <tr><td>"No puede abrir el motor del juego"</td><td>El navegador es muy viejo. Usa una versión actual de Chrome, Edge, Firefox o Safari.</td></tr>
+    <tr><td>Las fuentes se ven simples</td><td>Google Fonts necesita conexión a internet; sin conexión se usan fuentes parecidas del sistema.</td></tr>
+    <tr><td>Desaparecieron los formularios guardados</td><td>Viven en un navegador y un dispositivo. Otro navegador, una ventana privada o borrar los datos del sitio empiezan vacíos.</td></tr>
+  </tbody></table>
+</section>
+
+</main>
+<footer><b>WordDealer</b> · juegos de clase en español · por Jerónimo Visñovezky</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'Claro':'Oscuro';}
+  label();
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',t);label();
+    try{localStorage.setItem('wdes-ref-theme',t)}catch(e){}
+  });
+  var nav=document.querySelector('.top nav');
+  function more(){nav.classList.toggle('more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);}
+  more();window.addEventListener('resize',more);nav.addEventListener('scroll',more);if(document.fonts)document.fonts.ready.then(more);
+  Array.prototype.forEach.call(document.querySelectorAll('pre'),function(pre){
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copiar';
+    var text=pre.textContent;
+    b.addEventListener('click',function(){
+      function done(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1200)}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){});
+      else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)}
+    });
+    pre.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
