@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordDealer — Game Editor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='%232a6b52'/%3E%3Crect x='5' y='50' width='54' height='9' rx='4.5' fill='%23174633'/%3E%3Crect x='5.75' y='5.75' width='52.5' height='52.5' rx='9.5' fill='none' stroke='%23d9b65a' stroke-width='1.5'/%3E%3Ctext x='29' y='42' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='34' fill='%23f3ead2'%3EW%3C/text%3E%3Ctext x='51' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='11' fill='%23d9b65a'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    --paper:#fbf6e9; --ink:#2b2540; --muted:#6f6a5c; --rule:#e6dcc0;
+    --accent:#d9b65a; --accent-edge:#a88a3a; --on-accent:#1f2e24;
+    --chip:#f3ebd3; --field:#fffdf6; --focus:rgba(217,182,90,.3);
+    --tile:#f3e6c4; --tile-edge:#b9a679; --tile-ink:#2b2540;
+    --c1:#e06b5b; --c2:#7fb8dc; --c3:#e9a0b3;
+    --felt:#1f5a44; --felt-dot:#266a51; --head:#f3ead2; --head-muted:#cfe0d3; --frame:#d9b65a;
+  }
+  [data-theme="dark"]{
+    --paper:#18241e; --ink:#eee6cc; --muted:#a3b3a6; --rule:#2c3d33;
+    --accent:#e0c06a; --accent-edge:#9c8136; --on-accent:#14211a;
+    --chip:#22332a; --field:#131d18; --focus:rgba(224,192,106,.25);
+    --tile:#ece0bd; --tile-edge:#a8976b; --tile-ink:#2b2540;
+    --c1:#b8594c; --c2:#5f93b5; --c3:#b97f8f;
+    --felt:#0e241b; --felt-dot:#14301f; --head:#efe6cc; --head-muted:#9fb6a6; --frame:#8f7a3c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;color:var(--ink);
+    background-color:var(--felt);background-image:radial-gradient(var(--felt-dot) 1px,transparent 1.2px);background-size:6px 6px;min-height:100vh}
+  header,main,footer{max-width:980px;margin:0 auto;padding-left:28px;padding-right:28px}
+  header{padding-top:22px;color:var(--head)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--head)}
+  .logo svg{width:34px;height:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+  .logo .wm{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:22px}
+  .logo .wm span{color:var(--accent)}
+  .logo small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--head-muted);padding-left:10px;border-left:1px solid color-mix(in srgb,var(--head-muted) 45%,transparent)}
+  @media (max-width:560px){.logo small{display:none}}
+  h1{font-family:"Fraunces",Georgia,serif;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:18px 0 6px;font-weight:700;letter-spacing:-.02em}
+  .dek{color:var(--head-muted);margin:0 0 8px;font-size:18px;max-width:640px}
+  main{padding-top:20px;padding-bottom:40px;display:flex;flex-direction:column;gap:18px}
+  section.block{background:var(--paper);border:2px solid var(--frame);border-top:7px solid var(--c,var(--c1));border-radius:14px;padding:22px 24px 24px;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+  section.block.b2{--c:var(--c2)} section.block.b3{--c:var(--c3)}
+  .kicker{display:inline-block;font-family:"Fraunces",Georgia,serif;font-size:13px;font-weight:700;background:var(--tile);color:var(--tile-ink);border-radius:6px;padding:3px 10px;margin-bottom:8px;box-shadow:0 3px 0 var(--tile-edge)}
+  h2{font-family:"Fraunces",Georgia,serif;font-size:24px;margin:0 0 6px;font-weight:600}
+  .note{color:var(--muted);font-size:15px;margin:4px 0 0}
+  label.f{display:block;margin:12px 0 0}
+  label.f>span{display:block;font-size:14px;font-weight:800;margin-bottom:5px}
+  input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--rule);border-radius:8px;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+  textarea{resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--c,var(--accent));box-shadow:0 0 0 4px var(--focus)}
+  select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%237a7290' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  @media (max-width:620px){.row{grid-template-columns:1fr}}
+  .btn{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;border:2px solid var(--rule);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer;transition:transform .12s,border-color .15s}
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge);padding:10px 22px;font-size:16px}
+  .btn.small{font-size:13px;padding:5px 11px}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--rule);transform:none}
+  .theme-toggle{font-size:13px;padding:6px 14px;background:var(--tile);color:var(--tile-ink);border-color:transparent;box-shadow:0 3px 0 var(--tile-edge)}
+  .hidden{display:none !important}
+  .drop{border:2px dashed var(--rule);border-radius:12px;padding:26px;text-align:center;margin-top:14px;transition:border-color .15s,background .15s}
+  .drop.over{border-color:var(--accent);background:var(--chip)}
+  .meta{display:inline-block;font-size:13px;font-weight:800;color:var(--muted);background:var(--chip);padding:3px 11px;border-radius:6px;margin:2px 6px 0 0}
+  .list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .item{border:2px solid var(--rule);border-radius:10px;padding:12px 14px 14px;background:color-mix(in srgb,var(--paper) 70%,var(--field))}
+  .ihead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .num{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:14px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:var(--tile);color:var(--tile-ink);border-radius:6px;box-shadow:0 2px 0 var(--tile-edge);padding:0 6px}
+  .ititle{font-weight:800;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{font-size:12px;font-weight:800;color:var(--muted);background:var(--chip);border-radius:6px;padding:2px 8px}
+  .ihead select{width:auto;font-size:14px;padding:6px 34px 6px 10px}
+  .item .row label.f{margin-top:10px}
+  .addrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .addrow select{width:auto}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .wchip{display:inline-flex;align-items:center;gap:6px;font-weight:700;background:var(--chip);border-radius:6px;padding:4px 6px 4px 11px}
+  .wchip button,.x{font:inherit;font-weight:800;border:none;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px;border-radius:4px}
+  .wchip button:hover,.x:hover{color:var(--ink);background:var(--rule)}
+  .wchip small{color:var(--muted);font-weight:600}
+  .inline{display:flex;gap:8px;margin-top:10px}
+  .inline input{flex:1}
+  .savebar{position:sticky;bottom:12px;z-index:5;background:var(--paper);border:2px solid var(--frame);border-radius:14px;padding:14px 18px;box-shadow:0 14px 30px -10px rgba(0,0,0,.65)}
+  .savebar .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .savebar input{flex:1;min-width:180px}
+  .report{margin-top:10px;font-size:14px;border-radius:8px;padding:9px 12px;background:var(--chip);border-left:5px solid var(--c2)}
+  .report.err{border-left-color:var(--c1)}
+  .report:empty{display:none}
+  .report ul{margin:6px 0 0;padding-left:20px}
+  footer{color:var(--head-muted);font-size:13px;text-align:center;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="index.html" aria-label="WordDealer"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span class="wm">Word<span>Dealer</span></span><small>game editor</small></a>
+    <button class="btn theme-toggle" id="themeBtn" type="button">Dark</button>
+  </div>
+  <h1>Edit a game</h1>
+  <p class="dek">Open a game you built with WordDealer, swap the items you don't like for spares, fix a clue, and save it again.</p>
+</header>
+
+<main>
+  <section class="block" id="openBlock">
+    <div class="kicker">01</div>
+    <h2>Open a game</h2>
+    <p class="note">Games built in Fast mode only. Fabulous games can't be edited here.</p>
+    <div class="drop" id="drop">
+      <button class="btn primary" type="button" id="openBtn">Open a game file</button>
+      <p class="note">or drop the .html file here</p>
+      <input type="file" id="file" accept=".html,.htm,text/html" class="hidden">
+    </div>
+    <div class="report err" id="openErr"></div>
+  </section>
+
+  <div id="editor" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+    <section class="block b2">
+      <div class="kicker">02</div>
+      <h2>The game</h2>
+      <div id="metaLine"></div>
+      <div id="headFields"></div>
+    </section>
+
+    <section class="block">
+      <div class="kicker">03</div>
+      <h2 id="itemsTitle">Items</h2>
+      <p class="note" id="itemsNote"></p>
+      <div class="list" id="items"></div>
+      <div class="addrow" id="addRow"></div>
+    </section>
+
+    <section class="block b3">
+      <div class="kicker">04</div>
+      <h2>Spares</h2>
+      <p class="note" id="sparesNote"></p>
+      <div class="list" id="spares"></div>
+    </section>
+
+    <div class="savebar">
+      <div class="actions">
+        <input type="text" id="fname" aria-label="File name">
+        <button class="btn" type="button" id="playBtn">Play now</button>
+        <button class="btn primary" type="button" id="saveBtn">Save game</button>
+      </div>
+      <div class="report" id="report"></div>
+    </div>
+  </div>
+</main>
+<footer>WordDealer · by Jerónimo Visñovezky</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+function el(t,a={},...kids){
+  const e=document.createElement(t);
+  for(const [k,v] of Object.entries(a)){
+    if(v===false||v==null) continue;
+    if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else if(k==='value') e.value=v;
+    else if(k.startsWith('on')) e[k]=v; else e.setAttribute(k,v===true?'':v);
+  }
+  kids.flat().forEach(c=>{if(c!=null&&c!==false) e.append(c);});
+  return e;
+}
+
+const NAMES={crossword:'Crossword',wordsearch:'Word search',hangman:'Hangman',wordle:'Wordle',memory:'Memory',whatami:'What am I?',oddoneout:'Odd one out',categoryrace:'Category race',anagrams:'Anagrams',sentencescramble:'Sentence scramble',phrasereveal:'Phrase reveal',spotmistake:'Spot the mistake',escaperoom:'Escape room',boardgame:'Board game'};
+const ROUND=['hangman','wordle','anagrams','oddoneout','whatami','sentencescramble','phrasereveal','spotmistake'];
+const WORDY=['crossword','wordsearch','hangman','anagrams','memory','wordle'];
+const F={
+  whatami:[['answer','Answer'],['alts','Other accepted answers (comma-separated)','list'],['clues','Clues, hardest to easiest (one per line)','lines']],
+  oddoneout:[['words','The 4 words (comma-separated)','list'],['odd','The odd one'],['why','What links the other three']],
+  sentencescramble:[['sentence','Sentence'],['tip','Tip (optional)'],['alts','Other correct word orders (one per line)','lines']],
+  phrasereveal:[['phrase','Phrase'],['clue','Category or hint'],['meaning','Meaning'],['example','Example sentence']],
+  spotmistake:[['s','Sentence, with the [wrong part] in square brackets'],['fix','Correction'],['why','Explanation']]
+};
+const RE=/\/\/ ==== GAME DATA START ====\s*const GAME = ([\s\S]*?);\s*\/\/ ==== GAME DATA END ====/;
+
+let G=null, SRC='', dirty=false;
+const isCombo=()=>G.game==='escaperoom'||G.game==='boardgame';
+function touch(){dirty=true;$('report').textContent='';$('report').className='report';}
+function fieldsFor(game){
+  if(WORDY.includes(game)){const l=game==='memory'&&Array.isArray(G.labels)?G.labels:['Word','Clue'];return [['word',l[0]||'Word'],['clue',l[1]||'Clue']];}
+  return F[game]||[];
+}
+function summary(x){
+  if(!x||typeof x!=='object') return '(empty)';
+  if(x.item&&x.game) return NAMES[x.game]+': '+summary(x.item);
+  const s=x.word||x.answer||x.phrase||x.sentence||x.s||(Array.isArray(x.words)?x.words.join(', '):'');
+  return String(s||'').trim()||'(empty)';
+}
+function blank(game){const o={};fieldsFor(game).forEach(([k,,t])=>o[k]=t?[]:'');return o;}
+
+/* ---------- open ---------- */
+function openText(text,name){
+  $('openErr').textContent='';
+  const m=text.match(RE);
+  if(!m){$('openErr').textContent="This file doesn't look like a WordDealer Fast-mode game, so it can't be edited here.";return;}
+  let g; try{g=JSON.parse(m[1]);}catch(e){$('openErr').textContent="The game data in this file can't be read.";return;}
+  if(!g||!Array.isArray(g.items)||!NAMES[g.game]){$('openErr').textContent="The game data in this file is incomplete.";return;}
+  G=g; SRC=text; dirty=false;
+  if(!Array.isArray(G.spares)) G.spares=[];
+  if(G.game==='categoryrace') G.spares=G.spares.map(s=>typeof s==='string'?{word:s,category:''}:s).filter(s=>s&&s.word);
+  $('fname').value=name||'game.html';
+  $('editor').classList.remove('hidden');
+  render();
+  $('editor').scrollIntoView({behavior:'smooth'});
+}
+function openFile(f){if(!f)return;if(dirty&&!confirm('Open another game? Unsaved changes will be lost.'))return;f.text().then(t=>openText(t,f.name));}
+$('openBtn').onclick=()=>$('file').click();
+$('file').onchange=()=>{openFile($('file').files[0]);$('file').value='';};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||e.target===document.documentElement)drop.classList.remove('over');}));
+document.addEventListener('drop',e=>openFile(e.dataTransfer.files[0]));
+
+/* ---------- render ---------- */
+function field(obj,[k,label,type],onchg){
+  const v=obj[k];
+  const val=type==='list'?(Array.isArray(v)?v.join(', '):(v||'')):type==='lines'?(Array.isArray(v)?v.join('\n'):(v||'')):(v==null?'':String(v));
+  const inp=type==='lines'?el('textarea',{rows:Math.max(2,val.split('\n').length),value:val}):el('input',{type:'text',value:val});
+  inp.oninput=()=>{
+    const s=inp.value;
+    obj[k]=type==='list'?s.split(',').map(x=>x.trim()).filter(Boolean):type==='lines'?s.split('\n').map(x=>x.trim()).filter(Boolean):s;
+    touch(); if(onchg) onchg();
+  };
+  return el('label',{class:'f'},el('span',{text:label}),inp);
+}
+
+function render(){
+  const n=G.items.length, unit={escaperoom:'locks',boardgame:'cards',categoryrace:'categories'}[G.game]||'items';
+  $('metaLine').replaceChildren(el('span',{class:'meta',text:NAMES[G.game]}),el('span',{class:'meta',text:'Level '+(G.level||'?')}),el('span',{class:'meta',text:n+' '+unit}),el('span',{class:'meta',text:G.spares.length+' spares'}));
+  const hf=[el('div',{class:'row'},field(G,['title','Title']),field(G,['subtitle','Subtitle']))];
+  if(G.game==='escaperoom'){
+    const codeNote=el('p',{class:'note'});
+    const upd=()=>{const c=String(G.code||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z]/g,'');codeNote.textContent=`One letter per lock: ${n} letters (now ${c.length}).`;};
+    hf.push(field(G,['story','Story','lines']),field(G,['code','Final code']),codeNote); upd();
+    hf[2].querySelector('input').addEventListener('input',upd);
+  }
+  $('headFields').replaceChildren(...hf);
+  if(G.game==='categoryrace') return renderCats();
+  $('itemsTitle').textContent={escaperoom:'Locks',boardgame:'Question cards'}[G.game]||'Items';
+  $('itemsNote').textContent=G.game==='escaperoom'?'You can edit or swap locks, but not add or remove them, so the code still has one letter per lock.':'Edit any text, swap an item for a spare, or move it to the spares.';
+  $('items').replaceChildren(...G.items.map((_,i)=>card(G.items,i,false)));
+  $('sparesNote').textContent=G.spares.length?'Not in the game. Use one to replace an item, or add it.':'No spares yet. Items you move out of the game will wait here.';
+  $('spares').replaceChildren(...G.spares.map((_,i)=>card(G.spares,i,true)));
+  const add=$('addRow'); add.replaceChildren();
+  if(G.game!=='escaperoom'){
+    let sel=null;
+    if(isCombo()){
+      const types=[...new Set(G.items.concat(G.spares).map(x=>x.game).filter(g=>ROUND.includes(g)))];
+      sel=el('select',{},(types.length?types:ROUND).map(g=>el('option',{value:g,text:NAMES[g]})));
+    }
+    add.append(el('button',{class:'btn',type:'button',text:'+ Add your own',onclick:()=>{
+      G.items.push(isCombo()?{game:sel.value,item:blank(sel.value)}:blank(G.game)); touch(); render();
+      const cards=$('items').children; cards[cards.length-1].querySelector('input,textarea').focus();
+    }}));
+    if(sel) add.append(sel);
+  }
+}
+
+function card(list,i,spare){
+  const wrap=list[i], game=isCombo()?wrap.game:G.game;
+  if(isCombo()&&(!wrap.item||typeof wrap.item!=='object')) wrap.item={};
+  const obj=isCombo()?wrap.item:wrap;
+  const title=el('span',{class:'ititle',text:summary(obj)});
+  const acts=[];
+  if(!spare){
+    if(G.spares.length) acts.push(el('select',{'aria-label':'Swap with a spare',onchange:e=>{
+      const j=+e.target.value; if(isNaN(j)) return;
+      [G.items[i],G.spares[j]]=[G.spares[j],G.items[i]]; touch(); render();
+    }},el('option',{value:'',text:'Swap with a spare…'}),G.spares.map((s,j)=>el('option',{value:j,text:summary(s)}))));
+    if(G.game!=='escaperoom') acts.push(el('button',{class:'btn small',type:'button',text:'Move to spares',onclick:()=>{
+      if(G.items.length<=1) return alert('A game needs at least one item.');
+      G.spares.push(G.items.splice(i,1)[0]); touch(); render();
+    }}));
+  } else {
+    if(G.game!=='escaperoom') acts.push(el('button',{class:'btn small',type:'button',text:'Add to game',onclick:()=>{G.items.push(G.spares.splice(i,1)[0]);touch();render();}}));
+    acts.push(el('button',{class:'btn small ghost',type:'button',text:'Delete',onclick:()=>{if(!confirm(`Delete the spare "${summary(wrap)}"?`))return;G.spares.splice(i,1);touch();render();}}));
+  }
+  const fs=fieldsFor(game).map(d=>field(obj,d,()=>title.textContent=summary(obj)));
+  const short=fs.filter((_,k)=>fieldsFor(game)[k][2]!=='lines'), long=fs.filter((_,k)=>fieldsFor(game)[k][2]==='lines');
+  return el('div',{class:'item'},
+    el('div',{class:'ihead'},el('span',{class:'num',text:(spare?'S':'')+(i+1)}),title,isCombo()?el('span',{class:'tag',text:NAMES[game]||game}):null,...acts),
+    el('div',{class:'row'},short),long);
+}
+
+function renderCats(){
+  $('itemsTitle').textContent='Categories';
+  $('itemsNote').textContent='Rename a category, move a word to the spares with ×, or type a new word.';
+  $('items').replaceChildren(...G.items.map(c=>{
+    if(!Array.isArray(c.words)) c.words=[];
+    const inp=el('input',{type:'text',placeholder:'New word'});
+    const addW=()=>{const w=inp.value.trim();if(!w)return;c.words.push(w);touch();render();};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addW();}};
+    return el('div',{class:'item'},field(c,['name','Category name'],()=>{}),
+      el('div',{class:'chips'},c.words.map((w,j)=>el('span',{class:'wchip'},w,el('button',{type:'button',title:'Move to spares',text:'×',onclick:()=>{
+        c.words.splice(j,1);G.spares.push({word:w,category:c.name});touch();render();}})))),
+      el('div',{class:'inline'},inp,el('button',{class:'btn small',type:'button',text:'Add',onclick:addW})));
+  }));
+  $('sparesNote').textContent=G.spares.length?'Pick a category and add the word to the game.':'No spare words yet. Words you remove will wait here.';
+  const norm=s=>String(s||'').toLowerCase().trim();
+  $('spares').replaceChildren(el('div',{class:'chips'},G.spares.map((s,i)=>{
+    const sel=el('select',{'aria-label':'Category'},G.items.map((c,k)=>el('option',{value:k,text:c.name})));
+    const m=G.items.findIndex(c=>norm(c.name)===norm(s.category)); if(m>=0) sel.value=m;
+    sel.style.width='auto'; sel.style.padding='4px 30px 4px 8px'; sel.style.fontSize='14px';
+    return el('span',{class:'wchip'},s.word,sel,
+      el('button',{type:'button',title:'Add to game',text:'Add',onclick:()=>{G.items[+sel.value].words.push(s.word);G.spares.splice(i,1);touch();render();}}),
+      el('button',{type:'button',title:'Delete',text:'×',onclick:()=>{G.spares.splice(i,1);touch();render();}}));
+  })));
+  $('addRow').replaceChildren();
+}
+
+/* ---------- check (same rules as WordDealer) ---------- */
+function checkGame(G){
+  const errs=[];
+  const letters=s=>String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z]/g,'');
+  const norm=s=>String(s).toLowerCase().trim();
+  function checkItem(game,it,where){
+    const e=m=>errs.push(`${where}: ${m}`);
+    if(!it||typeof it!=='object') return e('missing item');
+    switch(game){
+      case 'hangman': case 'anagrams': case 'crossword': case 'wordsearch': case 'memory':
+        if(!String(it.word||'').trim()||!String(it.clue||'').trim()) e('needs a word and a clue');
+        if(['crossword','wordsearch','anagrams'].includes(game)&&it.word&&letters(it.word).length<2) e(`"${it.word}" is too short`);
+        break;
+      case 'wordle':{
+        if(!String(it.word||'').trim()||!String(it.clue||'').trim()) e('needs a word and a clue');
+        const n=letters(it.word||'').length; if(n<3||n>8) e(`"${it.word||''}" should have 3–8 letters`); if(/[^A-Za-z]/.test(String(it.word||'').trim())) e(`"${it.word}" must be one word, letters only`); break;}
+      case 'whatami':
+        if(!String(it.answer||'').trim()) e('needs an answer'); if(!Array.isArray(it.clues)||it.clues.length<3) e('needs 3–5 clues'); break;
+      case 'oddoneout':
+        if(!Array.isArray(it.words)||it.words.length!==4) e('needs exactly 4 words');
+        else if(it.words.filter(w=>norm(w)===norm(it.odd||'')).length!==1) e(`the odd one ("${it.odd||''}") must be exactly one of the 4 words`);
+        if(!String(it.why||'').trim()) e('needs an explanation'); break;
+      case 'sentencescramble':
+        if(!it.sentence||String(it.sentence).trim().split(/\s+/).length<3) e('needs a sentence of 3+ words'); break;
+      case 'phrasereveal':
+        if(!String(it.phrase||'').trim()||!String(it.clue||'').trim()||!String(it.meaning||'').trim()) e('needs a phrase, a hint and a meaning'); break;
+      case 'spotmistake':{
+        const m=String(it.s||'').match(/\[/g); if(!it.s||!m||m.length!==1||!/\[.+?\]/.test(it.s)) e('the sentence needs exactly one [wrong part] in square brackets');
+        if(!String(it.fix||'').trim()) e('needs a correction'); break;}
+      default: e(`unknown game "${game}"`);
+    }
+  }
+  if(!String(G.title||'').trim()) errs.push('needs a title');
+  if(!G.items.length) errs.push('needs at least one item');
+  else if(G.game==='categoryrace'){
+    G.items.forEach((c,i)=>{if(!String(c.name||'').trim()||c.words.length<2) errs.push(`Category ${i+1}: needs a name and 2+ words`);});
+    const all=G.items.flatMap(c=>c.words.map(norm)); const d=all.filter((w,i)=>all.indexOf(w)!==i); if(d.length) errs.push('these words are in two categories: '+[...new Set(d)].join(', '));
+  } else if(isCombo()){
+    G.items.forEach((q,i)=>checkItem(q.game,q.item,`${G.game==='escaperoom'?'Lock':'Card'} ${i+1}`));
+    if(G.game==='escaperoom'&&letters(G.code||'').length!==G.items.length) errs.push(`the final code must have exactly one letter per lock: ${G.items.length} letters`);
+  } else {
+    G.items.forEach((it,i)=>checkItem(G.game,it,`Item ${i+1}`));
+    const key=it=>norm(it&&(it.word||it.answer||it.phrase||it.sentence||it.s||(Array.isArray(it.words)?it.words.map(norm).sort().join(' | '):''))||'');
+    const ks=G.items.map(key); const d=ks.filter((x,i)=>x&&ks.indexOf(x)!==i); if(d.length) errs.push('duplicates: '+[...new Set(d)].join(', '));
+  }
+  return errs;
+}
+
+/* ---------- save ---------- */
+function fileName(){let v=$('fname').value.trim()||'game.html';v=v.replace(/[^\p{L}\p{N} ._-]/gu,'');return /\.html?$/i.test(v)?v:v+'.html';}
+function makeHtml(){
+  const errs=checkGame(G), r=$('report');
+  if(errs.length){r.className='report err';r.replaceChildren(el('b',{text:`Fix ${errs.length>1?'these '+errs.length+' problems':'this problem'} first:`}),el('ul',{},errs.map(x=>el('li',{text:x}))));return null;}
+  const data='const GAME = '+JSON.stringify(G,null,1).replace(/</g,'\\u003c')+';';
+  return SRC.replace(RE,()=>'// ==== GAME DATA START ====\n'+data+'\n// ==== GAME DATA END ====')
+    .replace(/<title>[\s\S]*?<\/title>/,()=>`<title>${String(G.title).replace(/[<&]/g,'')}</title>`);
+}
+$('saveBtn').onclick=()=>{
+  const html=makeHtml(); if(!html) return;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=el('a',{href:url,download:fileName()});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  SRC=html; dirty=false;
+  $('report').className='report';$('report').replaceChildren(el('b',{text:'Saved: '}),fileName());
+};
+$('playBtn').onclick=()=>{
+  const w=window.open('','_blank'); const html=makeHtml(); if(!html){if(w)w.close();return;}
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  if(w) w.location.href=url; else location.href=url;
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+/* ---------- theme ---------- */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').textContent=t==='dark'?'Light':'Dark';}
+let saved='light'; try{saved=JSON.parse(localStorage.getItem('gp-theme'))||'light';}catch(e){}
+applyTheme(saved);
+$('themeBtn').onclick=()=>{const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('gp-theme',JSON.stringify(t));}catch(e){}};
+</script>
+</body>
+</html>

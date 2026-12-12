@@ -172,7 +172,7 @@
 <header>
   <div class="topbar sans">
     <a class="logo" href="#" aria-label="WordDealer"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span class="wm">Word<span>Dealer</span></span><small>class game wizard</small></a>
-    <span style="display:flex;gap:8px"><a class="btn theme-toggle" href="reference.html" target="_blank" rel="noopener" style="text-decoration:none">Help</a><button class="btn theme-toggle" id="themeBtn" type="button">Dark</button></span>
+    <span style="display:flex;gap:8px"><a class="btn theme-toggle" href="editor.html" target="_blank" rel="noopener" style="text-decoration:none">Edit a game</a><a class="btn theme-toggle" href="reference.html" target="_blank" rel="noopener" style="text-decoration:none">Help</a><button class="btn theme-toggle" id="themeBtn" type="button">Dark</button></span>
   </div>
   <h1><span>Let’s make a</span> <span class="tiles" aria-label="game"><span class="tl">G<i>2</i></span><span class="tl">A<i>1</i></span><span class="tl">M<i>3</i></span><span class="tl">E<i>1</i></span></span></h1>
   <p class="dek">Pick a game, a level and a look. Copy the prompt, paste it into an AI, and get a ready-to-play game for your class.</p>
@@ -766,6 +766,9 @@ function buildStyled(){
     L.push('- Use these games for the cards/locks, mixed:');
     chosenMinis().forEach(m=>L.push(`  • "${m}": ${ROUND_FMT[m]}`));
   }
+  L.push(k==='categoryrace'
+    ?'- Also add top level "spares": 5 extra words, each {"word": "...", "category": "the exact name of one of your categories"}. They are not used in the game; I use them to swap words I don\'t like. They must be different from the words in "items".'
+    :`- Also add top level "spares": 5 extra ${k==='escaperoom'?'locks':k==='boardgame'?'cards':'items'} in exactly the same format as "items", all different from them and from each other. They are not used in the game; I use them to swap items I don't like.`);
   L.push('');
   L.push('# Look: this is where you are creative');
   L.push(look?`Turn the style "${look}" into a complete, original visual identity.`:`Invent a distinctive visual style inspired by the topic and turn it into a complete visual identity.`);
@@ -865,6 +868,7 @@ function checkGame(G){
     const key=it=>norm(it&&(it.word||it.answer||it.phrase||it.sentence||it.s||(Array.isArray(it.words)?it.words.map(norm).sort().join(' | '):''))||'');
     const ks=G.items.map(key); const d=ks.filter((x,i)=>x&&ks.indexOf(x)!==i); if(d.length) errs.push('duplicates: '+[...new Set(d)].join(', '));
   }
+  if(!Array.isArray(G.spares)||!G.spares.length) warns.push('there are no "spares", so the editor will have nothing to swap in');
   const th=G.theme;
   if(!th||!th.light||!th.dark) warns.push('no "theme" with "light" and "dark" colours: default colours are used');
   else{
