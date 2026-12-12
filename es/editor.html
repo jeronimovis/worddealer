@@ -30,7 +30,7 @@
     background-color:var(--felt);background-image:radial-gradient(var(--felt-dot) 1px,transparent 1.2px);background-size:6px 6px;min-height:100vh}
   header,main,footer{max-width:980px;margin:0 auto;padding-left:28px;padding-right:28px}
   header{padding-top:22px;color:var(--head)}
-  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
   .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--head)}
   .logo svg{width:34px;height:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
   .logo .wm{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:22px}
@@ -53,6 +53,7 @@
   select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%237a7290' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
   @media (max-width:620px){.row{grid-template-columns:1fr}}
+  @media (max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}}
   .btn{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;border:2px solid var(--rule);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer;transition:transform .12s,border-color .15s}
   .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
   .btn:active{transform:translateY(1px)}
@@ -362,7 +363,7 @@ function checkGame(G){
 }
 
 /* ---------- guardar ---------- */
-function fileName(){let v=$('fname').value.trim()||'juego.html';v=v.replace(/[^\p{L}\p{N} ._-]/gu,'');return /\.html?$/i.test(v)?v:v+'.html';}
+function fileName(){const v=$('fname').value.replace(/[^\p{L}\p{N} ._-]/gu,'').trim().replace(/\.html?$/i,'').replace(/^[\s.]+|[\s.]+$/g,'');return (v||'juego')+'.html';}
 function makeHtml(){
   const errs=checkGame(G), r=$('report');
   if(errs.length){r.className='report err';r.replaceChildren(el('b',{text:errs.length>1?`Primero corrige estos ${errs.length} problemas:`:'Primero corrige este problema:'}),el('ul',{},errs.map(x=>el('li',{text:x}))));return null;}
@@ -378,9 +379,14 @@ $('saveBtn').onclick=()=>{
   $('report').className='report';$('report').replaceChildren(el('b',{text:'Guardado: '}),fileName());
 };
 $('playBtn').onclick=()=>{
-  const w=window.open('','_blank'); const html=makeHtml(); if(!html){if(w)w.close();return;}
+  // check first so no empty tab opens on an error; never leave this page (unsaved edits)
+  const html=makeHtml(); if(!html) return;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  if(w) w.location.href=url; else location.href=url;
+  const w=window.open(url,'_blank');
+  if(w){ setTimeout(()=>URL.revokeObjectURL(url),60000); return; }
+  const r=$('report'); r.className='report err';
+  r.replaceChildren(el('b',{text:'El navegador bloqueó la pestaña nueva. '}),el('a',{href:url,target:'_blank',rel:'noopener',text:'Abrir el juego'}));
+  setTimeout(()=>URL.revokeObjectURL(url),600000);
 };
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 
