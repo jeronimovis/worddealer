@@ -116,7 +116,7 @@ footer b{color:var(--head);font-family:var(--serif)}
 <div class="top"><div class="top-in">
   <a class="mini" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span>WordDealer</span></a>
   <nav aria-label="Contenido">
-    <a href="#start">Inicio</a><a href="#steps">Paso a paso</a><a href="#modes">Modos</a><a href="#form">El formulario</a><a href="#games">Juegos</a><a href="#spanish">Tildes y ñ</a><a href="#json">Formato</a><a href="#look">Estilo</a><a href="#play">Jugar</a><a href="#trouble">Problemas</a>
+    <a href="#start">Inicio</a><a href="#steps">Paso a paso</a><a href="#modes">Modos</a><a href="#form">El formulario</a><a href="#games">Juegos</a><a href="#spanish">Tildes y ñ</a><a href="#json">Formato</a><a href="#look">Estilo</a><a href="#play">Jugar</a><a href="#editor">Editor</a><a href="#trouble">Problemas</a>
   </nav>
   <a class="tb" href="index.html" style="text-decoration:none">Abrir el asistente</a>
   <button class="tb" id="theme" type="button">Oscuro</button>
@@ -136,6 +136,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <div class="box"><h3>Los archivos</h3><ul>
       <li><b>index.html</b>: el asistente. Ábrelo en cualquier navegador. Funciona sin conexión, salvo las fuentes.</li>
       <li><b>referencia.html</b>: esta página. Debe estar en la misma carpeta para que funcione el botón Ayuda.</li>
+      <li><b>editor.html</b>: cambia, corrige o agrega ítems en un juego que ya creaste. Debe estar en la misma carpeta que index.html.</li>
       <li>El <b>motor de juegos</b> viene dentro del asistente: no hay nada más que instalar.</li>
       <li>Cada juego que creas es <b>un archivo .html</b>. Doble clic para jugar; se comparte por correo, Drive o una página web.</li>
     </ul></div>
@@ -354,7 +355,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <div class="box"><h3>Lo que revisa el asistente</h3><ul>
       <li>JSON roto, palabras o pistas que faltan, repetidos.</li>
       <li>El intruso: exactamente 4 palabras y una intrusa. Encuentra el error: exactamente una <code>[parte incorrecta]</code>. Sala de escape: una letra del código por candado.</li>
-      <li>Si falta el theme, el fondo o el emblema, solo avisa; el juego se crea igual.</li>
+      <li>Si falta el theme, el fondo, el emblema o los repuestos, solo avisa; el juego se crea igual.</li>
     </ul></div>
   </div>
 </section>
@@ -395,6 +396,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Pégalo en</td><td>Abre Claude, Gemini, DeepSeek o ChatGPT en una pestaña nueva.</td></tr>
     <tr><td>Borrar todo</td><td>Vacía el formulario.</td></tr>
     <tr><td>Ayuda</td><td>Arriba del asistente. Abre esta referencia.</td></tr>
+    <tr><td>Editar un juego</td><td>Arriba del asistente. Abre el <a href="#editor">editor</a>.</td></tr>
     <tr><td>Formularios guardados</td><td><b>Guardar este formulario</b> lo guarda con un nombre; elígelo de la lista para cargarlo de nuevo; <b>Olvidar este formulario</b> lo borra. Se guarda en este navegador y en este dispositivo.</td></tr>
   </tbody></table>
 </section>
@@ -452,8 +454,12 @@ footer b{color:var(--head);font-family:var(--serif)}
   "items": [
     {"word": "encofrado", "clue": "molde que sostiene el hormigón fresco"},
     {"word": "verter", "clue": "hacer caer un líquido dentro de algo"}
+  ],
+  "spares": [
+    {"word": "losa", "clue": "pieza plana y gruesa de hormigón"}
   ]
 }</pre>
+  <p style="margin-top:10px"><b>spares</b>: 5 ítems extra con el mismo formato que <code>items</code>. El juego los ignora; el <a href="#editor">editor</a> los usa para reemplazar los ítems que no te gusten. En la carrera de categorías, cada repuesto es una palabra con su categoría: <code>{"word": "grava", "category": "Materiales"}</code>.</p>
   <h3>Ítems de cada juego</h3>
   <table><thead><tr><th>Juego</th><th>Cada ítem</th></tr></thead><tbody>
     <tr><td>Crucigrama, sopa de letras, ahorcado, anagramas</td><td><pre>{"word": "encofrado", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Crucigrama y sopa de letras: pistas de 12 palabras como máximo, para que la lista se lea fácil.</p></td></tr>
@@ -520,8 +526,44 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Pista · Mostrar respuesta</td><td><b>Pista</b> aparece si las pistas están activadas y reduce a la mitad los puntos de la ronda. <b>Mostrar respuesta</b> revela la respuesta.</td></tr>
     <tr><td>Pausa</td><td>Aparece con el temporizador. Tapa la pantalla hasta que vuelvas a hacer clic.</td></tr>
     <tr><td>Pantalla final</td><td>Puntaje, un repaso de cada respuesta (si está activado) y <b>Jugar de nuevo</b>, con los ítems en otro orden.</td></tr>
-    <tr><td>Editar un juego</td><td>Abre el .html en un editor de texto: todo el contenido está en un bloque al principio del script, entre <code>GAME DATA START</code> y <code>GAME DATA END</code>.</td></tr>
+    <tr><td>Editar un juego</td><td>Usa el <a href="#editor">editor</a>. También puedes abrir el .html en un editor de texto: todo el contenido está en un bloque al principio del script, entre <code>GAME DATA START</code> y <code>GAME DATA END</code>.</td></tr>
   </tbody></table>
+</section>
+
+<section id="editor">
+  <h2>Editor <small>editor.html · cambia un juego después de crearlo</small></h2>
+  <p class="lead">¿No te gusta una palabra o una pista? Abre el juego terminado en el editor, cambia el ítem por un repuesto, corrige el texto y vuelve a guardar el juego. No hace falta la IA.</p>
+  <ol class="steps">
+    <li>Haz clic en <b>Editar un juego</b>, arriba del asistente, o abre <b>editor.html</b>.</li>
+    <li>Haz clic en <b>Abrir un archivo de juego</b> y elige un juego que creaste, o suelta el archivo en la página.</li>
+    <li>Haz tus cambios (mira abajo).</li>
+    <li>Haz clic en <b>Guardar juego</b>. El archivo nuevo va a tu carpeta de Descargas. <b>Jugar ahora</b> lo prueba antes en una pestaña nueva.</li>
+  </ol>
+  <table><thead><tr><th>Control</th><th>Qué hace</th></tr></thead><tbody>
+    <tr><td>Título, subtítulo</td><td>Cambian el nombre en la pantalla de inicio y en la pestaña del navegador.</td></tr>
+    <tr><td>Cuadros de texto</td><td>Cada palabra, pista, explicación u oración se puede editar directamente.</td></tr>
+    <tr><td>Cambiar por un repuesto</td><td>Pone el repuesto elegido en el juego, en el mismo lugar. El ítem anterior pasa a los repuestos, así que puedes volver a cambiarlo.</td></tr>
+    <tr><td>Pasar a repuestos</td><td>Saca el ítem del juego y lo guarda en los repuestos.</td></tr>
+    <tr><td>Agregar al juego</td><td>En un repuesto: lo agrega al final del juego.</td></tr>
+    <tr><td>Eliminar</td><td>En un repuesto: lo borra para siempre.</td></tr>
+    <tr><td>+ Agregar uno propio</td><td>Agrega un ítem vacío con los cuadros que necesita el juego. En el juego de mesa, elige primero el tipo de tarjeta.</td></tr>
+    <tr><td>Carrera de categorías</td><td>Las palabras se ven como fichas. <b>×</b> pasa una palabra a los repuestos; escribe una palabra nueva debajo de una categoría para agregarla; cada repuesto tiene una lista de categorías y <b>Agregar</b>.</td></tr>
+    <tr><td>Sala de escape</td><td>Los candados se pueden editar y cambiar, pero nunca agregar ni quitar, porque el código final tiene una letra por candado. La historia y el código se pueden editar.</td></tr>
+  </tbody></table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Antes de guardar</h3><ul>
+      <li>El editor hace las mismas revisiones que el asistente: palabras o pistas que faltan, repetidos, una sola <code>[parte incorrecta]</code>, 4 palabras en el intruso, el largo del código.</li>
+      <li>Trata la Ñ como letra propia y no cuenta las tildes, igual que el juego.</li>
+      <li>Si algo está mal, lista el problema y espera a que lo corrijas.</li>
+      <li>Si sales de la página con cambios sin guardar, te pregunta antes.</li>
+    </ul></div>
+    <div class="box"><h3>Bueno saber</h3><ul>
+      <li>Solo se pueden abrir juegos creados en modo <b>Rápido</b>. Los juegos del modo Fabuloso los escribe la IA desde cero.</li>
+      <li>Los juegos creados antes de que existieran los repuestos no tienen repuestos; igual puedes editar, agregar y quitar ítems.</li>
+      <li>El estilo, la modalidad, el temporizador y los demás ajustes quedan como estaban.</li>
+      <li>El crucigrama y la sopa de letras arman una cuadrícula nueva con las palabras nuevas al abrir el juego.</li>
+    </ul></div>
+  </div>
 </section>
 
 <section id="trouble">
@@ -535,6 +577,8 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Jugar ahora no hace nada</td><td>El navegador bloqueó la pestaña nueva. Permite las ventanas emergentes para la página, o usa Crear y descargar.</td></tr>
     <tr><td>"No puede abrir el motor del juego"</td><td>El navegador es muy viejo. Usa una versión actual de Chrome, Edge, Firefox o Safari.</td></tr>
     <tr><td>Las fuentes se ven simples</td><td>Google Fonts necesita conexión a internet; sin conexión se usan fuentes parecidas del sistema.</td></tr>
+    <tr><td>El editor dice que el archivo no se puede editar</td><td>El juego se creó en modo Fabuloso, o no es un juego de WordDealer. Solo se pueden editar los juegos del modo Rápido.</td></tr>
+    <tr><td>El editor no tiene repuestos para cambiar</td><td>El juego se creó antes de que existieran los repuestos. Vuelve a crearlo con una respuesta nueva de la IA para tener repuestos, o escribe tus propios ítems.</td></tr>
     <tr><td>Desaparecieron los formularios guardados</td><td>Viven en un navegador y un dispositivo. Otro navegador, una ventana privada o borrar los datos del sitio empiezan vacíos.</td></tr>
   </tbody></table>
 </section>
