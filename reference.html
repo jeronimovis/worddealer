@@ -116,7 +116,7 @@ footer b{color:var(--head);font-family:var(--serif)}
 <div class="top"><div class="top-in">
   <a class="mini" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="10" fill="#2a6b52"/><rect x="5" y="50" width="54" height="9" rx="4.5" fill="#174633"/><rect x="5.75" y="5.75" width="52.5" height="52.5" rx="9.5" fill="none" stroke="#d9b65a" stroke-width="1.5"/><text x="29" y="42" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#f3ead2">W</text><text x="51" y="47" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#d9b65a">4</text></svg><span>WordDealer</span></a>
   <nav aria-label="Contents">
-    <a href="#start">Start</a><a href="#steps">Step by step</a><a href="#modes">Build modes</a><a href="#form">The form</a><a href="#games">Games</a><a href="#json">Answer format</a><a href="#look">Look</a><a href="#play">Playing</a><a href="#trouble">Troubleshooting</a>
+    <a href="#start">Start</a><a href="#steps">Step by step</a><a href="#modes">Build modes</a><a href="#form">The form</a><a href="#games">Games</a><a href="#json">Answer format</a><a href="#look">Look</a><a href="#play">Playing</a><a href="#editor">Editor</a><a href="#trouble">Troubleshooting</a>
   </nav>
   <a class="tb" href="index.html" style="text-decoration:none">Open the wizard</a>
   <button class="tb" id="theme" type="button">Dark</button>
@@ -135,6 +135,7 @@ footer b{color:var(--head);font-family:var(--serif)}
   <div class="grid2">
     <div class="box"><h3>The files</h3><ul>
       <li><b>index.html</b>: the wizard. Open it in any browser. It works offline, except for the fonts.</li>
+      <li><b>editor.html</b>: swaps, fixes or adds items in a game you already built. Keep it in the same folder as index.html.</li>
       <li>The <b>game engine</b> is built into the wizard, so there is nothing else to install.</li>
       <li>Every game you make is <b>one .html file</b>. Double-click it to play; share it by email, Drive or a website.</li>
     </ul></div>
@@ -353,7 +354,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <div class="box"><h3>What the wizard checks</h3><ul>
       <li>Broken JSON, missing words or clues, duplicates.</li>
       <li>Odd one out: exactly 4 words and one odd word. Spot the mistake: exactly one <code>[wrong part]</code>. Escape room: one code letter per lock.</li>
-      <li>Missing theme, backdrop or emblem only gives a warning; the game still builds.</li>
+      <li>Missing theme, backdrop, emblem or spares only gives a warning; the game still builds.</li>
     </ul></div>
   </div>
 </section>
@@ -393,6 +394,7 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Paste it into</td><td>Opens Claude, Gemini, DeepSeek or ChatGPT in a new tab.</td></tr>
     <tr><td>Reset</td><td>Clears the form.</td></tr>
     <tr><td>Help</td><td>At the top of the wizard. Opens this reference.</td></tr>
+    <tr><td>Edit a game</td><td>At the top of the wizard. Opens the <a href="#editor">editor</a>.</td></tr>
     <tr><td>Saved settings</td><td><b>Save</b> stores the whole form under a name; pick it from the list to load it again; <b>Delete</b> removes it. Kept in this browser on this device.</td></tr>
   </tbody></table>
 </section>
@@ -432,8 +434,12 @@ footer b{color:var(--head);font-family:var(--serif)}
   "items": [
     {"word": "formwork", "clue": "the mould that holds wet concrete"},
     {"word": "pour", "clue": "to let liquid concrete flow in"}
+  ],
+  "spares": [
+    {"word": "slab", "clue": "a flat, thick piece of concrete"}
   ]
 }</pre>
+  <p style="margin-top:10px"><b>spares</b>: 5 extra items in the same format as <code>items</code>. The game ignores them; the <a href="#editor">editor</a> uses them to replace items you don't like. In category race each spare is a word with its category: <code>{"word": "gravel", "category": "Materials"}</code>.</p>
   <h3>Items for each game</h3>
   <table><thead><tr><th>Game</th><th>Each item</th></tr></thead><tbody>
     <tr><td>Crossword, word search, hangman, anagrams</td><td><pre>{"word": "formwork", "clue": "..."}</pre><p class="n" style="margin:6px 0 0">Crossword and word search: clues of 12 words at most, so the clue list stays easy to read.</p></td></tr>
@@ -500,8 +506,43 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Hint · Show answer</td><td><b>Hint</b> appears when hints are on and halves the round's points. <b>Show answer</b> reveals the answer.</td></tr>
     <tr><td>Pause</td><td>Appears with a timer. Covers the screen until you click again.</td></tr>
     <tr><td>End screen</td><td>Score, a review of every answer (if on) and <b>Play again</b>, with the items in a new order.</td></tr>
-    <tr><td>Editing a game</td><td>Open the .html in a text editor: all the content sits in one block at the top of the script, between <code>GAME DATA START</code> and <code>GAME DATA END</code>.</td></tr>
+    <tr><td>Editing a game</td><td>Use the <a href="#editor">editor</a>. You can also open the .html in a text editor: all the content sits in one block at the top of the script, between <code>GAME DATA START</code> and <code>GAME DATA END</code>.</td></tr>
   </tbody></table>
+</section>
+
+<section id="editor">
+  <h2>Editor <small>editor.html · change a game after building it</small></h2>
+  <p class="lead">Don't like a word or a clue? Open the finished game in the editor, swap the item for a spare, fix the text, and save the game again. The AI isn't needed.</p>
+  <ol class="steps">
+    <li>Click <b>Edit a game</b> at the top of the wizard, or open <b>editor.html</b>.</li>
+    <li>Click <b>Open a game file</b> and choose a game you built, or drop the file on the page.</li>
+    <li>Make your changes (see below).</li>
+    <li>Click <b>Save game</b>. The new file goes to your Downloads folder. <b>Play now</b> tries it first in a new tab.</li>
+  </ol>
+  <table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>Title, subtitle</td><td>Change the name on the start screen and the browser tab.</td></tr>
+    <tr><td>Text boxes</td><td>Every word, clue, explanation or sentence can be edited directly.</td></tr>
+    <tr><td>Swap with a spare</td><td>Puts the chosen spare in the game, in the same place. The old item becomes a spare, so you can swap it back.</td></tr>
+    <tr><td>Move to spares</td><td>Takes the item out of the game and keeps it in the spares.</td></tr>
+    <tr><td>Add to game</td><td>On a spare: adds it at the end of the game.</td></tr>
+    <tr><td>Delete</td><td>On a spare: removes it for good.</td></tr>
+    <tr><td>+ Add your own</td><td>Adds an empty item with the right boxes for the game. In the board game, choose the kind of card first.</td></tr>
+    <tr><td>Category race</td><td>Words show as chips. <b>×</b> moves a word to the spares; type a new word under a category to add it; each spare has a category list and <b>Add</b>.</td></tr>
+    <tr><td>Escape room</td><td>Locks can be edited and swapped, but never added or removed, because the final code has one letter per lock. The story and the code can be edited.</td></tr>
+  </tbody></table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Before saving</h3><ul>
+      <li>The editor runs the same checks as the wizard: missing words or clues, duplicates, one <code>[wrong part]</code>, 4 words in odd one out, the code length.</li>
+      <li>If something is wrong, it lists the problem and waits for you to fix it.</li>
+      <li>Leaving the page with unsaved changes asks you first.</li>
+    </ul></div>
+    <div class="box"><h3>Good to know</h3><ul>
+      <li>Only games built in <b>Fast</b> mode can be opened. Fabulous games are written from scratch by the AI.</li>
+      <li>Games built before the spares were added have no spares; you can still edit, add and remove items.</li>
+      <li>The look, the mode, the timer and the other settings stay as they were.</li>
+      <li>Crossword and word search build a new grid from the new words when the game opens.</li>
+    </ul></div>
+  </div>
 </section>
 
 <section id="trouble">
@@ -515,6 +556,8 @@ footer b{color:var(--head);font-family:var(--serif)}
     <tr><td>Play now does nothing</td><td>The browser blocked the new tab. Allow pop-ups for the page, or use Build &amp; download.</td></tr>
     <tr><td>"Can't unpack the game engine"</td><td>The browser is too old. Use a current Chrome, Edge, Firefox or Safari.</td></tr>
     <tr><td>Fonts look plain</td><td>Google Fonts need an internet connection; offline, similar system fonts are used.</td></tr>
+    <tr><td>The editor says the file can't be edited</td><td>The game was built in Fabulous mode, or it isn't a WordDealer game. Only Fast games can be edited.</td></tr>
+    <tr><td>The editor has no spares to swap</td><td>The game was built before the spares were added. Build it again from a new AI answer to get spares, or type your own items.</td></tr>
     <tr><td>Saved settings are gone</td><td>They live in one browser on one device. A different browser, a private window or clearing site data starts empty.</td></tr>
   </tbody></table>
 </section>
