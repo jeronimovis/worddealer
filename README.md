@@ -16,7 +16,8 @@ WordDealer is a single web page. You fill in a short form (game, level, topic, w
 
 - **14 games:** crossword, word search, hangman, Wordle-style, memory, "What am I?", odd one out, category race, anagrams, sentence scramble, phrase reveal, spot the mistake, escape room and board game.
 - **Levels A1 to C2:** vocabulary, sentences and explanations match the level.
-- **Live or homework:** big-text mode for teaching on Zoom with screen sharing, or a solo mode with typing and instant feedback.
+- **Class and homework in one file:** on a computer the game has big text for sharing your screen on Zoom; on a phone or a tablet it fits the student's screen, with instant feedback. It chooses by itself.
+- **Keeps its place:** turning the phone or reloading the page goes back to the same point in the game.
 - **Works with any AI:** Fast mode works with Claude, Gemini, DeepSeek, ChatGPT and small free models.
 - **Your own material:** paste an article, a video transcript or your students' own mistakes, and the game is built from it.
 - **One file per game:** double-click to play, share it by email or put it on a website. Light and dark mode in every game.

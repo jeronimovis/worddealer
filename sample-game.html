@@ -11,7 +11,7 @@
 <header class="bar">
   <div class="brand"><span id="hDeco"></span><span id="hTitle"></span></div>
   <div class="stats" id="stats"></div>
-  <div class="tools"><button class="ibtn" id="pauseBtn" hidden></button><button class="ibtn" id="themeBtn"></button></div>
+  <div class="tools"><button class="ibtn" id="pauseBtn" hidden></button><button class="ibtn" id="restartBtn" hidden></button><button class="ibtn" id="themeBtn"></button></div>
   <div class="prog"><i id="progBar"></i></div>
 </header>
 <main id="app"></main>
@@ -115,7 +115,6 @@ const GAME = {
  ],
  "game": "crossword",
  "level": "B1",
- "mode": "solo",
  "lang": "en",
  "hints": true,
  "review": true,
@@ -128,7 +127,9 @@ const GAME = {
 (function(){
 'use strict';
 const G = GAME;
-const LIVE = (G.mode || 'live') === 'live';
+// phones and tablets get the solo version, computers the big one for Zoom; it goes by the device, so turning it never switches
+const TOUCH = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
+const LIVE = !TOUCH;
 const LANG = G.lang === 'es' ? 'es' : 'en';
 const HINTS = G.hints !== false;
 
@@ -137,8 +138,8 @@ const TX = {
  en:{start:'Start the game',next:'Next',finish:'See results',hint:'Hint',show:'Show answer',check:'Check',again:'Play again',score:'Score',time:'Time',pause:'Pause',resume:'Resume',paused:'Paused',dark:'Dark',light:'Light',right:'Correct!',wrong:'Not quite.',answer:'Answer',review:'Review',done:'Well done!',ok:'Good job!',tryMore:'Keep practising!',timeup:"Time's up!",shuffle:'Shuffle',revealWord:'Reveal word',revealAll:'Reveal all',clear:'Clear',yes:'Right',no:'Wrong',nextClue:'Next clue',moves:'Moves',pairs:'Pairs',found:'Found',across:'Across',down:'Down',solve:'Solve',type:'Type your answer…',code:'Code',enterCode:'Enter the final code',unlock:'Unlock',players:'Players',roll:'Roll',turn:'Turn',wins:'wins!',round:'Round',clue:'Clue',points:'points',meaning:'Meaning',example:'Example',why:'Why',newGame:'New game',start2:'Start',name:'Name',square:'Square',stay:'Correct — move forward 1.',back:'Wrong — go back 2.',ladder:'Ladder! Up to',snake:'Snake! Down to',codeWrong:'That code is wrong.',escaped:'You escaped!',levels:{A1:'Beginner',A2:'Elementary',B1:'Intermediate',B2:'Upper-intermediate',C1:'Advanced',C2:'Proficiency'}},
  es:{start:'Empezar',next:'Siguiente',finish:'Ver resultados',hint:'Pista',show:'Mostrar respuesta',check:'Comprobar',again:'Jugar de nuevo',score:'Puntos',time:'Tiempo',pause:'Pausa',resume:'Seguir',paused:'En pausa',dark:'Oscuro',light:'Claro',right:'¡Bien!',wrong:'Casi.',answer:'Respuesta',review:'Repaso',done:'¡Excelente!',ok:'¡Buen trabajo!',tryMore:'¡Seguí practicando!',timeup:'¡Se acabó el tiempo!',shuffle:'Mezclar',revealWord:'Mostrar palabra',revealAll:'Mostrar todo',clear:'Borrar',yes:'Bien',no:'Mal',nextClue:'Otra pista',moves:'Jugadas',pairs:'Pares',found:'Encontradas',across:'Horizontales',down:'Verticales',solve:'Resolver',type:'Escribí tu respuesta…',code:'Código',enterCode:'Escribí el código final',unlock:'Abrir',players:'Jugadores',roll:'Tirar',turn:'Turno',wins:'¡gana!',round:'Ronda',clue:'Pista',points:'puntos',meaning:'Significado',example:'Ejemplo',why:'Por qué',newGame:'Nuevo juego',start2:'Empezar',name:'Nombre',square:'Casilla',stay:'Correcto: avanzá 1.',back:'Incorrecto: retrocedé 2.',ladder:'¡Escalera! Subís a',snake:'¡Serpiente! Bajás a',codeWrong:'Ese código no es correcto.',escaped:'¡Escaparon!',levels:{A1:'Principiante',A2:'Elemental',B1:'Intermedio',B2:'Intermedio alto',C1:'Avanzado',C2:'Experto'}}
 };
-Object.assign(TX.en, {row:'in a row', close:'Close', clues:'Clues', more:'More', results:'Results', prevClue:'Previous clue', nextClue2:'Next clue'});
-Object.assign(TX.es, {row:'seguidas', close:'Cerrar', clues:'Pistas', more:'Más', results:'Resultados', prevClue:'Pista anterior', nextClue2:'Pista siguiente'});
+Object.assign(TX.en, {row:'in a row', close:'Close', clues:'Clues', more:'More', results:'Results', prevClue:'Previous clue', nextClue2:'Next clue', restart:'Start again', restartQ:'Start again?', restartTx:'You will lose what you have done in this game.', cancel:'Cancel', cont:'Continue', noSave:"This app can't save your game. If you turn the phone, it may start again. Open it in your browser to be safe."});
+Object.assign(TX.es, {row:'seguidas', close:'Cerrar', clues:'Pistas', more:'Más', results:'Resultados', prevClue:'Pista anterior', nextClue2:'Pista siguiente', restart:'Empezar de nuevo', restartQ:'¿Empezar de nuevo?', restartTx:'Vas a perder lo que hiciste en este juego.', cancel:'Cancelar', cont:'Continuar', noSave:'Esta app no puede guardar tu juego. Si girás el teléfono, puede empezar de nuevo. Para evitarlo, abrilo en el navegador.'});
 const t = k => TX[LANG][k] ?? TX.en[k] ?? k;
 const GNAME = {
  en:{crossword:'Crossword',wordsearch:'Word search',hangman:'Hangman',wordle:'Word guess',anagrams:'Anagrams',memory:'Memory',whatami:'What am I?',oddoneout:'Odd one out',categoryrace:'Category race',sentencescramble:'Sentence scramble',phrasereveal:'Phrase reveal',spotmistake:'Spot the mistake',escaperoom:'Escape room',boardgame:'Board game'},
@@ -185,6 +186,8 @@ const INSTR = {
  boardgame:{en:['Roll the dice and move.','On a ? square, answer a question: right = forward 1, wrong = back 2.','Ladders take you up, snakes take you down. First to the end wins!'],es:['Tirá el dado y avanzá.','En una casilla ?, respondé: bien = avanzás 1, mal = retrocedés 2.','Las escaleras suben, las serpientes bajan. ¡Gana quien llega primero!']}
 };
 
+if (G.showClue === false) ['en', 'es'].forEach(l => INSTR.hangman[l].shift()); // no clue to read
+
 /* ---------- helpers ---------- */
 const taskLine = g => h('p', {class:'task'}, ((INSTR[g] || {})[LANG] || (INSTR[g] || {}).en || []).join(' '));
 const $ = (s, r = document) => r.querySelector(s);
@@ -198,30 +201,55 @@ function h(tag, a, ...kids){
   return e;
 }
 const decoEl = () => (G.theme && G.theme._emblem) ? h('div', {class:'deco', html: G.theme._emblem}) : h('div', {class:'deco'}, (G.theme && G.theme.deco) || '★');
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* ---------- saving: the game keeps its seed and a list of the player's moves, and plays them again if the page reloads ---------- */
+const KEY = (() => { let x = 7; for (const c of 'v3' + JSON.stringify([G.title, G.game, G.items, G.squares, G.showClue])) x = (x * 31 + c.charCodeAt(0)) | 0; return 'wd-save-' + (x >>> 0).toString(36); })();
+const BOXES = ['localStorage', 'sessionStorage'].map(n => { try { const b = window[n]; b.setItem('wd-test', '1'); b.removeItem('wd-test'); return b; } catch (e) { return null; } }).filter(Boolean);
+let SEED = 0, LOG = [], KEPT = {}, REPLAY = false, depth = 0, acts = {}, rnd = Math.random;
+function reseed(){ let a = (SEED + LOG.length * 7919) | 0; rnd = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+// a move of the player: written down, then done. Moves made inside another move are part of it
+function act(name, fn){ acts[name] = fn; return (...a) => { if (depth || REPLAY) return fn(...a); LOG.push([name, ...a]); reseed(); depth++; try { return fn(...a); } finally { depth--; persist(); } }; }
+// something worked out once, such as the crossword grid: kept as it was
+function keep(name, make){ if (!(name in KEPT)) KEPT[name] = JSON.parse(JSON.stringify(make())); reseed(); return JSON.parse(JSON.stringify(KEPT[name])); }
+const put = (k, v) => BOXES.forEach(b => { try { b.setItem(k, v); } catch (e) {} });
+const beat = () => { if (S && BOXES.length) put(KEY + '-t', JSON.stringify([Date.now(), timer.left, timer.paused])); };
+function persist(){ if (!S || REPLAY) return; const d = {seed: SEED, log: LOG, kept: KEPT, typed: $$('.ans-in').map(i => i.value), fin: S.ended, t: Date.now(), left: timer.left, paused: timer.paused};
+  if (BOXES.length){ put(KEY, JSON.stringify(d)); beat(); } else try { history.replaceState({wd: KEY, d}, ''); } catch (e) {} }
+function forget(){ BOXES.forEach(b => { try { b.removeItem(KEY); b.removeItem(KEY + '-t'); } catch (e) {} }); try { if (history.state && history.state.wd) history.replaceState(null, ''); } catch (e) {} }
+// here: the same tab was reloaded, or a phone app closed the page and opened it again a moment later
+function readSave(){ let d = null, here = false;
+  BOXES.forEach(b => { try { const x = JSON.parse(b.getItem(KEY)), y = JSON.parse(b.getItem(KEY + '-t')); if (!x || !Array.isArray(x.log)) return; if (y && y[0] >= x.t) [x.t, x.left, x.paused] = y; if (b === window.sessionStorage) here = true; if (!d || x.t > d.t) d = x; } catch (e) {} });
+  try { const st = history.state; if (!d && st && st.wd === KEY && Array.isArray(st.d.log)){ d = st.d; here = true; } } catch (e) {}
+  if (d && TOUCH && Date.now() - d.t < 12e4) here = true;
+  return d && {...d, here}; }
+try { Object.keys(localStorage).filter(k => /^wd-save-.*-t$/.test(k)).forEach(k => { if (Date.now() - JSON.parse(localStorage.getItem(k))[0] > 2592e6){ localStorage.removeItem(k); localStorage.removeItem(k.slice(0, -2)); } }); } catch (e) {}
+setInterval(beat, 1000);
+addEventListener('pagehide', () => persist()); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+document.addEventListener('input', e => { if (e.target.matches('.ans-in')) persist(); });
+
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(a|an|the) /,'');
 const letters = s => String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z]/g,'');
 const isLetter = c => /[A-Z]/.test(c);
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
-function toast(msg){ const e = h('div', {class:'toast'}, msg); document.body.append(e); setTimeout(() => e.remove(), 1600); }
+function toast(msg){ if (REPLAY) return; const e = h('div', {class:'toast'}, msg); document.body.append(e); setTimeout(() => e.remove(), 1600); }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const anim = (e, frames, o) => CALM || !e.animate ? null : e.animate(frames, o);
+const anim = (e, frames, o) => CALM || REPLAY || !e.animate ? null : e.animate(frames, o);
 // a finished word, card or sentence: its pieces jump one after the other
 function wave(els, won = true, delay = 45){ [...els].forEach((e, i) => { e.style.animationDelay = i * delay + 'ms'; if (won) e.classList.add('won'); bump(e, 'wv'); }); }
 // a piece travels from where it was to where it is now
 function fly(e, from){ const r = e.getBoundingClientRect(); if (r.width) anim(e, [{transform:`translate(${from.left - r.left}px,${from.top - r.top}px) scale(${from.height / r.height})`, zIndex: 9}, {transform:'none', zIndex: 9}], {duration: 270, easing:'cubic-bezier(.2,.85,.3,1.08)'}); }
 const PARTY = () => { const c = getComputedStyle(document.documentElement); return ['--accent','--accent2','--good'].map(v => c.getPropertyValue(v).trim() || '#888').concat('#e3b341'); };
-function burst(x, y, n = 14){ if (CALM) return; const cs = PARTY(), b = h('div', {class:'spark', style:`left:${x}px;top:${y}px`}); document.body.append(b);
+function burst(x, y, n = 14){ if (CALM || REPLAY) return; const cs = PARTY(), b = h('div', {class:'spark', style:`left:${x}px;top:${y}px`}); document.body.append(b);
   for (let i = 0; i < n; i++){ const p = h('i', {style:'background:' + cs[i % cs.length]}), a = i / n * 360 + Math.random() * 14, d = 58 + Math.random() * 46; b.append(p);
     anim(p, [{transform:`rotate(${a}deg) translateY(-22px) scaleY(.4)`, opacity:1}, {transform:`rotate(${a}deg) translateY(${-d}px)`, opacity:1, offset:.55}, {transform:`rotate(${a}deg) translateY(${-d - 14}px) scaleY(.2)`, opacity:0}], {duration: 620, easing:'cubic-bezier(.1,.8,.3,1)', fill:'both'}); }
   setTimeout(() => b.remove(), 700); }
 // three right in a row, then five, then every five
-function streak(ok){ if (!S) return; S.run = ok ? (S.run || 0) + 1 : 0; const n = S.run; if (n !== 3 && (!n || n % 5)) return;
+function streak(ok){ if (!S) return; S.run = ok ? (S.run || 0) + 1 : 0; const n = S.run; if (REPLAY || (n !== 3 && (!n || n % 5))) return;
   const e = h('div', {class:'streak', role:'status'}, (LANG === 'es' ? '¡' + n + ' ' + t('row') + '!' : n + ' ' + t('row') + '!')); document.body.append(e); const b = e.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, 18);
   anim(e, [{transform:'translate(-50%,-90px) scale(.7)', opacity:0}, {transform:'translate(-50%,6px) scale(1.06)', opacity:1, offset:.16}, {transform:'translate(-50%,0)', opacity:1, offset:.24}, {transform:'translate(-50%,0)', opacity:1, offset:.84}, {transform:'translate(-50%,-50px)', opacity:0}], {duration: 1700, easing:'ease-out'}); setTimeout(() => e.remove(), 1680); }
 // paper and streamers in the colours of the game
-function streamers(){ if (CALM) return; const c = h('canvas', {class:'fall'}); document.body.append(c); const W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d'), cs = PARTY();
+function streamers(){ if (CALM || REPLAY) return; const c = h('canvas', {class:'fall'}); document.body.append(c); const W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d'), cs = PARTY();
   const ps = Array.from({length: Math.min(110, 50 + W / 14)}, (_, i) => { const side = i % 2, long = i % 5 === 0; return {x: side ? W + 10 : -10, y: H * (.72 + Math.random() * .2), vx: (side ? -1 : 1) * W * (.18 + Math.random() * .62), vy: -H * (.95 + Math.random() * .75), a: Math.random() * 6, s: 5 + Math.random() * 6, c: cs[i % cs.length], w: 3 + Math.random() * 5, long}; });
   const t0 = performance.now(); let last = t0;
   (function tick(now){ const d = Math.min(.034, (now - last) / 1000), age = (now - t0) / 1000; last = now; g.clearRect(0, 0, W, H); g.globalAlpha = Math.max(0, Math.min(1, (3.1 - age) / .6));
@@ -268,30 +296,39 @@ function pts(ok, hinted){ return ok ? (HINTS && !hinted ? 2 : 1) : 0; }
 const app = $('#app');
 let S = null, keyHandler = null;
 document.addEventListener('click', e => { const b = e.detail && e.target.closest && e.target.closest('button'); if (b) b.blur(); });
-document.addEventListener('keydown', e => { if (keyHandler && !timer.paused && !e.target.matches('input,textarea') && !(e.key === 'Enter' && e.target.matches('button')) && !e.ctrlKey && !e.metaKey && !e.altKey) keyHandler(e); });
+document.addEventListener('keydown', e => { if (keyHandler && !timer.paused && !$('.ask-again') && !e.target.matches('input,textarea') && !(e.key === 'Enter' && e.target.matches('button')) && !e.ctrlKey && !e.metaKey && !e.altKey) keyHandler(e); });
 
 const timer = (() => {
   let left = 0, id = null, onEnd = null, paused = false;
   const show = () => { const el = $('#tVal'); if (!el) return; el.textContent = left >= 60 ? Math.floor(left/60) + ':' + String(left%60).padStart(2,'0') : left; el.parentNode.classList.toggle('warn', left <= 10); };
   return {
-    start(sec, cb){ this.stop(); if (!sec) return; left = sec; onEnd = cb; show(); $('#pauseBtn').hidden = false;
-      id = setInterval(() => { if (paused) return; left--; show(); if (left <= 0){ this.stop(); onEnd && onEnd(); } }, 1000); },
+    start(sec, cb){ this.stop(); if (!sec) return; left = sec; onEnd = act('timeup', () => { this.stop(); cb && cb(); }); show(); $('#pauseBtn').hidden = false;
+      id = setInterval(() => { if (paused) return; left--; show(); if (left <= 0) onEnd(); }, 1000); },
     stop(){ clearInterval(id); id = null; },
     roundOver(){ if (G.timerScope !== 'game') this.stop(); }, // the whole-game timer keeps going between rounds
     refresh(){ if (id !== null) show(); },
+    set left(v){ if (id !== null && v > 0){ left = v; show(); } }, get left(){ return id === null ? 0 : left; },
     toggle(){ paused = !paused; return paused; },
     get paused(){ return paused; }
   };
 })();
 const pauseIcon = p => { const b = $('#pauseBtn'); b.replaceChildren(ic(p ? 'play' : 'pause')); b.setAttribute('aria-label', p ? t('resume') : t('pause')); b.title = b.getAttribute('aria-label'); }; pauseIcon(false);
 $('#pauseBtn').onclick = () => {
-  const p = timer.toggle(); pauseIcon(p); app.inert = p;
+  const p = timer.toggle(); pauseIcon(p); persist(); app.inert = p;
   const ov = $('.pause'); if (p && !ov) document.body.append(h('div', {class:'pause', onclick: () => $('#pauseBtn').click()}, ic('pause'), t('paused'))); else if (!p && ov) ov.remove();
 };
 
+/* start again: a reload goes back to the same place, so this is the way to a new game */
+{ const b = $('#restartBtn'); b.replaceChildren(ic('again')); b.title = t('restart'); b.setAttribute('aria-label', t('restart')); }
+$('#restartBtn').onclick = () => { if ($('.modal.ask-again')) return; if (timer.paused) $('#pauseBtn').click();
+  const m = h('div', {class:'modal ask-again', onclick: e => { if (e.target === m) m.remove(); }}, h('div', {class:'card reuse', role:'dialog', 'aria-label': t('restartQ')}, h('h2', {style:'font-family:var(--display);margin:0 0 .3em'}, t('restartQ')), h('p', {style:'margin:0 0 1em'}, t('restartTx')),
+    h('div', {class:'row'}, h('button', {class:'btn', onclick: () => m.remove()}, t('cancel')), h('button', {class:'btn primary', onclick: () => { S.ended = true; forget(); $$('.modal,.menu').forEach(x => x.remove()); startScreen(); }}, t('restart')))));
+  document.body.append(m); };
+
 /* dock buttons: one filled main action last; rarely used ones (class t3) go behind "More" on phones */
 function ctrlButtons(c){
-  const B = (cls, fn, icon, label) => h('button', {class:'btn' + (cls ? ' ' + cls : ''), onclick: fn}, icon ? ic(icon) : null, label);
+  if (!c.raw){ c = {...c}; for (const k of ['hint', 'judge', 'show', 'next']) if (c[k]) c[k] = act(k, c[k]); }
+  const B = (cls, fn, icon, label) => h('button', {class:'btn' + (cls ? ' ' + cls : ''), onclick: () => fn()}, icon ? ic(icon) : null, label);
   const list = [...(c.extra || []),
     c.hint && HINTS ? B('', c.hint, 'hint', t('hint')) : null,
     c.judge && LIVE ? B('good', () => c.judge(true), 'check', t('yes')) : null,
@@ -313,8 +350,8 @@ function openMenu(anchor, btns){
 function setProg(f){ const e = $('#progBar'); if (e) e.style.width = Math.max(0, Math.min(1, f || 0)) * 100 + '%'; }
 function setStats(list){ $('#stats').replaceChildren(...list.map(([lbl, val, id]) => h('span', null, lbl + ' ', h('b', {id}, val)))); }
 
-function startScreen(){
-  keyHandler = null; timer.stop(); $('#pauseBtn').hidden = true; setStats([]); setProg(0); app.className = '';
+function startScreen(saved){
+  S = null; $('#restartBtn').hidden = true; keyHandler = null; timer.stop(); $('#pauseBtn').hidden = true; setStats([]); setProg(0); app.className = '';
   const ins = (INSTR[G.game] || {})[LANG] || [];
   document.body.classList.remove('playing');
   const n = G.game === 'categoryrace' ? G.items.length : (G.items || []).length, unit = (GUNIT[LANG] || GUNIT.en)[G.game];
@@ -326,11 +363,15 @@ function startScreen(){
     G.subtitle ? h('p', {class:'sub'}, G.subtitle) : null,
     h('hr', {class:'rule'}),
     h('ol', {class:'instr'}, ins.map(x => h('li', null, x))),
-    h('button', {class:'btn primary', onclick: play}, t('start'))));
+    TOUCH && !BOXES.length ? h('p', {class:'sub', style:'font-size:.9em;margin-bottom:1em'}, t('noSave')) : null,
+    saved ? h('div', {class:'row'}, h('button', {class:'btn', onclick: () => play()}, t('newGame')), h('button', {class:'btn primary', onclick: () => play(saved)}, t('cont')))
+      : h('button', {class:'btn primary', onclick: () => play()}, t('start'))));
 }
 
-function play(){
-  S = {score:0, max:0, review:[], ended:false};
+async function play(saved){
+  const me = S = {score:0, max:0, review:[], ended:false};
+  forget(); SEED = saved ? saved.seed : Math.random() * 1e9 | 0; LOG = []; KEPT = saved ? saved.kept || {} : {}; acts = {}; depth = 0; REPLAY = !!saved; reseed();
+  foeNo = G.foe ?? (keep('foe', () => rnd() * 3 | 0)); $('#restartBtn').hidden = false;
   const stage = h('div', {id:'stage', class:'stage'}), ctrl = h('div', {class:'ctrl dock'});
   app.className = ['crossword','wordsearch'].includes(G.game) ? 'wide' : ''; setProg(0); document.body.classList.add('playing');
   app.replaceChildren(h('section', {class:'card play'}, stage, ctrl));
@@ -341,8 +382,8 @@ function play(){
     addMax(p){ S.max += p; },
     review(r){ S.review.push(r); },
     controls(c){ ctrl.replaceChildren(...ctrlButtons(c)); },
-    end, roundTimer,
-    showDone(){ timer.stop(); keyHandler = null; ctrl.replaceChildren(...ctrlButtons({next: end, nextLabel: t('finish')})); }
+    end: () => { if (S === me) end(); }, roundTimer,
+    showDone(){ timer.stop(); keyHandler = null; ctrl.replaceChildren(...ctrlButtons({next: () => end(), nextLabel: t('finish')})); }
   };
   function stats(){ const l = []; if (S.prog) l.push([t(S.progLabel || 'round'), S.prog]); l.push([t('score'), S.score, 'sVal']); if (S.extra) l.push(...S.extra); if (G.timer) l.push([t('time'), '', 'tVal']); setStats(l); timer.refresh(); }
   api.setExtraStats = x => { S.extra = x; stats(); };
@@ -352,12 +393,19 @@ function play(){
   if (!g){ stage.append(h('p', null, 'Unknown game: ' + G.game)); return; }
   const roundBased = !!ROUND[G.game] || G.game === 'escaperoom' || G.game === 'boardgame';
   if (G.timer && G.game !== 'boardgame' && (G.timerScope === 'game' || !roundBased)) timer.start(G.timer, () => { toast(t('timeup')); (S.onTimeout || end)(); });
-  g(api);
+  try {
+    g(api);
+    if (saved){
+      for (const [n, ...a] of saved.log){ LOG.push([n, ...a]); reseed(); depth = 1; try { acts[n](...a); } finally { depth = 0; } if (G.game === 'boardgame') await new Promise(r => setTimeout(r)); }
+      REPLAY = false; timer.left = saved.left; const ins = $$('.ans-in'); if (saved.typed && saved.typed.length === ins.length) ins.forEach((x, i) => x.value = saved.typed[i]);
+      if (saved.paused && timer.left && !timer.paused) $('#pauseBtn').click(); }
+  } catch (e) { if (!saved) throw e; REPLAY = false; console.error(e); $$('.modal').forEach(x => x.remove()); return startScreen(); } // a save that can't be read
+  persist();
   function roundTimer(cb){ if (G.timer && G.timerScope !== 'game' && roundBased) timer.start(G.timer, () => { toast(t('timeup')); cb(); }); }
 }
 
 function end(){
-  if (S.ended) return; S.ended = true; keyHandler = null; timer.stop(); setProg(1); app.className = ''; $('#pauseBtn').hidden = true; $('.modal') && $('.modal').remove();
+  if (S.ended) return; S.ended = true; keyHandler = null; timer.stop(); setProg(1); app.className = ''; $('#pauseBtn').hidden = $('#restartBtn').hidden = true; $('.modal') && $('.modal').remove();
   const ratio = S.max ? S.score / S.max : 1;
   if (S.max ? ratio >= .6 : S.winner) celebrate(); document.body.classList.remove('playing'); setStats([]);
   const num = h('span', null, S.max ? '0' : '');
@@ -366,17 +414,16 @@ function end(){
     S.max ? h('div', {class:'ring'}, h('div', {html:`<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient></defs><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54" pathLength="1"/></svg>`}), h('div', {class:'big-score'}, num, h('small', null, ' / ' + S.max))) : null,
     h('h1', null, S.winner ? S.winner + ' ' + t('wins') : ratio >= .85 ? t('done') : ratio >= .5 ? t('ok') : t('tryMore')),
     S.endNote ? h('p', null, S.endNote) : null,
-    h('div', {class:'ctrl'}, h('button', {class:'btn primary', onclick: play}, ic('again'), t('again'))),
+    h('div', {class:'ctrl'}, h('button', {class:'btn primary', onclick: () => play()}, ic('again'), t('again'))),
     G.review !== false && S.review.length ? h('div', {class:'review'}, h('h2', null, t('review')),
       S.review.map((r, i) => h('div', {style:'--i:' + i}, h('span', {class:'mk ' + (r.ok ? 'ok' : 'no')}, ic(r.ok ? 'check' : 'x')),
         h('span', null, r.q ? h('span', {class:'q'}, r.q, h('br')) : null, h('b', null, r.a), r.n ? h('span', {class:'n'}, h('br'), r.n) : null)))) : null));
-  const v = $('.ring .v'); if (v){ v.getBoundingClientRect(); if (!ratio) v.style.opacity = 0; v.style.strokeDashoffset = 1 - ratio; }
+  persist(); const v = $('.ring .v'); if (v){ v.getBoundingClientRect(); if (!ratio) v.style.opacity = 0; v.style.strokeDashoffset = 1 - ratio; }
   if (S.max){ const goal = S.score, t0 = performance.now(), dur = 700 + Math.min(goal, 20) * 25;
     (function tick(now){ const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); num.textContent = Math.round(goal * e); if (k < 1) requestAnimationFrame(tick); })(t0); }
 }
 
 /* ---------- typing on a phone: its keyboard may cover half the page without the page knowing, so the answer box goes to the top ---------- */
-const TOUCH = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 function typing(e, on){ const i = e.target, st = TOUCH && i.matches && i.matches('.ans-in') && i.closest('.stage'); if (!st) return; clearTimeout(st._ty);
   const set = () => { if (st.classList.contains('typing') === on) return; st.classList.toggle('typing', on); if (!on) st._fit && st._fit(); else if (i.closest('.round')) st.scrollTop = 0; };
   if (on) set(); else st._ty = setTimeout(set, 250); }
@@ -429,7 +476,7 @@ function keyboard(onKey, extra){
 const ROUND = {};
 
 /* the little man: a part for each wrong letter, a more worried face each time, and panic with one guess left */
-let foeNo = G.foe ?? (Math.random() * 3 | 0), sceneNo = 0;
+let foeNo = 0, sceneNo = 0;
 function drawMan(){
   const kind = ['croc','shark','cactus'][foeNo++ % 3], id = 'air' + (++sceneNo), wet = kind !== 'cactus';
   const eyes = (r, p, dy = 0) => `<g class="eye">` + [151, 169].map(x => (r ? `<circle cx="${x}" cy="124" r="${r}" fill="#fff" stroke="#2b2540" stroke-width="1.8"/>` : '') + `<circle class="bk" cx="${x}" cy="${124 + dy}" r="${p}"/>`).join('') + '</g>';
@@ -438,7 +485,7 @@ function drawMan(){
   const FACE = [0, eyes(0, 3) + ln('M150 136Q160 145 170 136'), eyes(0, 3) + ln('M151 137Q160 141 169 137'), eyes(0, 3) + ln('M152 139H168'),
     eyes(0, 3) + ln('M146 117L153 114M174 117L167 114') + ln('M152 141Q160 135 168 141'),
     eyes(5.5, 2.4, 1) + ln('M144 115L152 111M176 115L168 111') + '<ellipse class="bk" cx="160" cy="141" rx="4.5" ry="5"/>' + dr(187, 110),
-    eyes(7, 2, 2) + ln('M141 113L150 107M179 113L170 107') + '<path class="bk" d="M149 138Q160 132 171 138Q170 151 160 151Q150 151 149 138Z"/><path d="M154 147Q160 143 166 147Q163 150 160 150Q157 150 154 147Z" fill="#e06b5b"/>' + dr(190, 104) + dr(130, 108) + dr(196, 124)];
+    eyes(7, 2, 2) + ln('M141 113L150 107M179 113L170 107') + '<path d="M151.2 141.7C151 137 154.6 134.6 160 134.6C165.4 134.6 169 137 168.8 141.7C168.7 145.9 166.3 147 164.6 146.3C163 145.6 162.3 144.2 160 144.2C157.7 144.2 157.2 146 155.5 146.8C153.5 147.5 151.3 145.7 151.2 141.7Z" fill="#0b0b0d"/><path d="M156.7 143.700Q157 141.4 160 141.400Q162.8 141.4 163.1 143.100" fill="none" stroke="#e06b5b" stroke-width="1.5"/>' + dr(190, 104) + dr(130, 108) + dr(196, 124)];
   const HAPPY = ln('M145 126Q151 118 157 126M163 126Q169 118 175 126') + '<path class="bk" d="M148 134H172Q170 148 160 148Q150 148 148 134Z"/>';
   const FOE = {
     croc:`<path class="beast" d="M196 290q2 -20 20 -20q8 -12 18 0q10 -10 18 1q30 0 42 12q4 7 -4 8Z"/><circle cx="225" cy="269" r="5.5" fill="#fff"/><circle cx="243" cy="270" r="5.5" fill="#fff"/><circle class="bk" cx="223" cy="269" r="2.4"/><circle class="bk" cx="241" cy="270" r="2.4"/><path d="M198 283l5 6 5-6 5 6 5-6 5 6 5-6" fill="none" stroke="#fff" stroke-width="2"/>`,
@@ -469,21 +516,21 @@ ${wet ? '<ellipse class="water" cx="176" cy="279" rx="122" ry="19"/><path class=
 ROUND.hangman = (it, box, finish) => {
   const W = String(it.word).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,''), MAXW = 7;
   const got = new Set(), slots = []; let wrong = 0, hinted = false, over = false;
-  const man = drawMan();
+  const man = drawMan(), shown = G.showClue !== false && it.clue, after = !shown && it.clue ? '<br>' + esc(it.clue) : ''; guess = act('g', guess);
   const word = h('div', {class:'slots'}, [...W].map(c => { const s = h('div', {class:'slot' + (c === ' ' ? ' sp' : isLetter(c) ? '' : ' vis')}, isLetter(c) ? '' : c); slots.push(s); return s; }));
   const kb = keyboard(guess);
-  box.classList.add('hg'); box.append(clueBox(it.clue), man.el, word, kb);
+  box.classList.add('hg'); if (shown) box.append(clueBox(it.clue)); box.append(man.el, word, kb);
   function paint(){ [...W].forEach((c, i) => { if (isLetter(c) && got.has(c) && !slots[i].textContent){ slots[i].textContent = c; bump(slots[i], 'on'); } }); }
   function guess(c){
     if (over || !isLetter(c) || got.has(c)) return; got.add(c); const kbtn = $(`[data-k="${c}"]`, kb); kbtn && kbtn.classList.add('used');
     if (W.includes(c)){ paint(); if ([...W].every(x => !isLetter(x) || got.has(x))) win(); }
     else { wrong++; if (wrong >= MAXW) lose(); else man.set(wrong); }
   }
-  function win(){ over = true; man.win(); setTimeout(() => wave(slots.filter(x => x.textContent)), 260); fb(box, true, esc(it.word)); finish(pts(true, hinted), {q: it.clue, a: it.word, ok: true}); }
+  function win(){ over = true; man.win(); setTimeout(() => wave(slots.filter(x => x.textContent)), 260); fb(box, true, esc(it.word) + after); finish(pts(true, hinted), {q: it.clue, a: it.word, ok: true}); }
   function lose(){ over = true; man.lose(); [...W].forEach((c, i) => { if (isLetter(c) && !slots[i].textContent){ slots[i].textContent = c; slots[i].classList.add('lost'); } });
-    fb(box, false, t('answer') + ': <b>' + esc(it.word) + '</b>'); finish(0, {q: it.clue, a: it.word, ok: false}); }
+    fb(box, false, t('answer') + ': <b>' + esc(it.word) + '</b>' + after); finish(0, {q: it.clue, a: it.word, ok: false}); }
   keyHandler = e => { const k = e.key.toUpperCase(); if (k.length === 1) guess(k); };
-  return { hint: () => { const miss = [...W].filter(c => isLetter(c) && !got.has(c)); if (!miss.length) return; hinted = true; guess(miss[Math.random() * miss.length | 0]); },
+  return { hint: () => { const miss = [...W].filter(c => isLetter(c) && !got.has(c)); if (!miss.length) return; hinted = true; guess(miss[rnd() * miss.length | 0]); },
     reveal: () => { if (!over) lose(); } };
 };
 
@@ -491,7 +538,7 @@ ROUND.wordle = (it, box, finish) => {
   const W = letters(it.word), N = W.length, TRIES = 6; let row = 0, cur = '', over = false, hinted = !HINTS ? false : false;
   const board = h('div', {class:'wboard'}, [...Array(TRIES)].map(() => h('div', {class:'wrow'}, [...Array(N)].map((_, i) => h('div', {class:'wcell', style:'--i:' + i})))));
   const clue = clueBox(it.clue); if (HINTS) clue.style.visibility = 'hidden';
-  const kb = keyboard(press, true);
+  press = act('k', press); const kb = keyboard(press, true);
   box.classList.add('wd'); box.append(clue, board, kb);
   function draw(){ const cells = board.children[row].children; for (let i = 0; i < N; i++){ cells[i].textContent = cur[i] || ''; cells[i].classList.toggle('f', !!cur[i]); } }
   function press(k){
@@ -518,7 +565,7 @@ ROUND.wordle = (it, box, finish) => {
 
 ROUND.anagrams = (it, box, finish) => {
   const W = letters(it.word); let mix; do { mix = shuffle([...W]); } while (mix.join('') === W && new Set(W).size > 1);
-  let placed = [], over = false, hinted = false;
+  let placed = [], over = false, hinted = false; put = act('put', put); back = act('back', back);
   const pool = h('div', {class:'tiles'}), ans = h('div', {class:'slots'});
   box.classList.add('an'); box.append(clueBox(it.clue), ans, pool);
   const tiles = mix.map((c, i) => h('button', {class:'tile', onclick: () => put(i)}, c));
@@ -530,7 +577,7 @@ ROUND.anagrams = (it, box, finish) => {
   draw();
   keyHandler = e => { if (e.key === 'Backspace'){ if (placed.length) back(placed.length - 1); return; } const k = e.key.toUpperCase(); if (k.length !== 1) return; const i = mix.findIndex((c, j) => c === k && !placed.includes(j)); if (i >= 0) put(i); };
   return {
-    extra: [h('button', {class:'btn', onclick: () => { if (over) return; placed.forEach(i => tiles[i].classList.remove('ghost')); placed = []; const order = shuffle(tiles.map((_, i) => i)); pool.replaceChildren(...order.map(i => tiles[i])); draw(); }}, ic('shuffle'), t('shuffle'))],
+    extra: [h('button', {class:'btn', onclick: act('mix', () => { if (over) return; placed.forEach(i => tiles[i].classList.remove('ghost')); placed = []; const order = shuffle(tiles.map((_, i) => i)); pool.replaceChildren(...order.map(i => tiles[i])); draw(); })}, ic('shuffle'), t('shuffle'))],
     hint: () => { if (over) return; hinted = true; let k = 0; while (k < placed.length && mix[placed[k]] === W[k]) k++; while (placed.length > k) back(placed.length - 1);
       const i = mix.findIndex((c, j) => c === W[k] && !placed.includes(j)); if (i >= 0) put(i); },
     reveal: () => { if (over) return; over = true; placed = []; ans.replaceChildren(...[...W].map(c => h('div', {class:'slot lost'}, c))); fb(box, false, t('answer') + ': <b>' + esc(it.word) + '</b>'); finish(0, {q: it.clue, a: it.word, ok: false}); }
@@ -538,17 +585,17 @@ ROUND.anagrams = (it, box, finish) => {
 };
 
 ROUND.whatami = (it, box, finish) => {
-  const clues = it.clues || []; let shown = 1, over = false;
+  const clues = it.clues || []; let shown = 1, over = false; check = act('check', check);
   const list = h('ol', {class:'cluelist'}), info = h('div', {class:'pips'}), q = h('div', {class:'myst'}, h('span', null, '?'));
   const draw = () => { while (list.children.length < shown) list.append(h('li', null, clues[list.children.length])); info.replaceChildren(...clues.map((_, i) => h('i', {class: i < clues.length - shown + 1 ? '' : 'off'})), h('span', {class:'pts'}, (clues.length - shown + 1) + ' ' + t('points'))); nextBtn.disabled = shown >= clues.length; };
-  const nextBtn = h('button', {class:'btn', onclick: () => { if (!over && shown < clues.length){ shown++; draw(); } }}, ic('plus'), t('nextClue'));
-  const inp = h('input', {class:'ans-in', placeholder: t('type'), onkeydown: e => { if (e.key === 'Enter') check(); }});
+  const nextBtn = h('button', {class:'btn', onclick: act('clue', () => { if (!over && shown < clues.length){ shown++; draw(); } })}, ic('plus'), t('nextClue'));
+  const inp = h('input', {class:'ans-in', placeholder: t('type'), onkeydown: e => { if (e.key === 'Enter') check(inp.value); }});
   const open = () => { q.classList.add('open'); q.firstChild.textContent = it.answer; };
   box.append(q, list, info);
-  if (!LIVE) box.append(h('div', {class:'row'}, inp, h('button', {class:'btn primary', onclick: check}, t('check'))));
+  box.append(h('div', {class:'row'}, inp, h('button', {class:'btn primary', onclick: () => check(inp.value)}, t('check'))));
   draw();
   const answers = [it.answer, ...(it.alts || [])];
-  function check(){ if (over || !inp.value.trim()) return; if (judgeMatch(inp.value, answers)) win(); else { bump(inp, 'shake'); if (shown < clues.length){ shown++; draw(); } } }
+  function check(v){ if (over || !v.trim()) return; if (judgeMatch(v, answers)) win(); else { bump(inp, 'shake'); if (shown < clues.length){ shown++; draw(); } } }
   function win(){ over = true; open(); const p = clues.length - shown + 1; fb(box, true, esc(it.answer)); finish(p, {q: clues[0], a: it.answer, ok: true, n: p + ' ' + t('points')}); }
   function lose(){ over = true; open(); shown = clues.length; draw(); fb(box, false, t('answer') + ': <b>' + esc(it.answer) + '</b>'); finish(0, {q: clues[0], a: it.answer, ok: false}); }
   return { max: clues.length, extra: [nextBtn], judge: ok => { if (over) return; ok ? win() : (shown < clues.length ? (shown++, draw()) : lose()); }, reveal: () => { if (!over) lose(); } };
@@ -556,21 +603,21 @@ ROUND.whatami = (it, box, finish) => {
 
 ROUND.oddoneout = (it, box, finish) => {
   let over = false, hinted = false;
-  const opts = h('div', {class:'opts'}), btns = shuffle(it.words).map(w => h('button', {class:'opt', onclick: () => pick(w, btns.find(b => b.dataset.w === w))}, w));
+  const opts = h('div', {class:'opts'}), btns = shuffle(it.words).map((w, i) => h('button', {class:'opt', onclick: () => pick(i)}, w)); pick = act('pick', pick);
   btns.forEach((b, i) => b.dataset.w = b.textContent);
   opts.append(...btns); box.append(h('p', {class:'ask'}, it.prompt || (LANG === 'es' ? '¿Cuál no pertenece?' : 'Which one does not belong?')), opts);
   const lift = () => { btns.forEach(x => { if (norm(x.dataset.w) === norm(it.odd)) x.classList.add('right', 'odd'); }); };
-  function pick(w, b){ if (over) return; over = true; const ok = norm(w) === norm(it.odd);
+  function pick(i){ if (over) return; over = true; const b = btns[i], w = b.dataset.w; const ok = norm(w) === norm(it.odd);
     lift(); if (!ok) b.classList.add('wrongpick'); else wave(btns.filter(x => x !== b), false, 90);
     fb(box, ok, '<b>' + esc(it.odd) + '</b> — ' + esc(it.why)); finish(pts(ok, hinted), {q: it.words.join(' · '), a: it.odd, ok, n: it.why}); }
-  return { hint: () => { if (over) return; const c = btns.filter(b => norm(b.dataset.w) !== norm(it.odd) && !b.classList.contains('out')); if (c.length > 1){ hinted = true; c[Math.random() * c.length | 0].classList.add('out'); } },
+  return { hint: () => { if (over) return; const c = btns.filter(b => norm(b.dataset.w) !== norm(it.odd) && !b.classList.contains('out')); if (c.length > 1){ hinted = true; c[rnd() * c.length | 0].classList.add('out'); } },
     reveal: () => { if (over) return; over = true; lift(); fb(box, false, '<b>' + esc(it.odd) + '</b> — ' + esc(it.why)); finish(0, {q: it.words.join(' · '), a: it.odd, ok: false, n: it.why}); } };
 };
 
 ROUND.sentencescramble = (it, box, finish) => {
   const toks = String(it.sentence).trim().split(/\s+/); let order;
   do { order = shuffle(toks.map((_, i) => i)); } while (toks.length > 2 && order.every((v, i) => toks[v] === toks[i]));
-  let placed = [], over = false, hinted = false;
+  let placed = [], over = false, hinted = false; put = act('put', put); back = act('back', back); check = act('check', check);
   const line = h('div', {class:'line'}), pool = h('div', {class:'tiles'});
   const chips = toks.map((w, i) => h('button', {class:'chip', onclick: () => put(i)}, w));
   pool.append(...order.map(i => chips[i]));
@@ -582,7 +629,7 @@ ROUND.sentencescramble = (it, box, finish) => {
   function check(){ if (over || placed.length < toks.length){ bump(line, 'shake'); return; }
     const g = placed.map(i => toks[i]).join(' '); const ok = answers.includes(g); over = true; if (ok) wave(line.children); else bump(line, 'shake');
     fb(box, ok, ok ? '' : esc(it.sentence)); finish(pts(ok, hinted), {a: it.sentence, ok, q: ok ? null : g}); }
-  return { extra: [h('button', {class:'btn primary', onclick: check}, t('check'))],
+  return { extra: [h('button', {class:'btn primary', onclick: () => check()}, t('check'))],
     hint: () => { if (over) return; hinted = true; let k = 0; while (k < placed.length && toks[placed[k]] === toks[k]) k++; while (placed.length > k) back(placed.length - 1);
       const i = toks.findIndex((w, j) => w === toks[k] && !placed.includes(j)); if (i >= 0) put(i); },
     reveal: () => { if (over) return; over = true; line.replaceChildren(...toks.map(w => h('span', {class:'chip ok'}, w))); pool.replaceChildren(); fb(box, false, ''); finish(0, {a: it.sentence, ok: false}); } };
@@ -590,16 +637,16 @@ ROUND.sentencescramble = (it, box, finish) => {
 
 ROUND.phrasereveal = (it, box, finish) => {
   const P = String(it.phrase).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,''); const MAXW = 6;
-  const got = new Set(); let wrong = 0, over = false, hinted = false;
+  const got = new Set(); let wrong = 0, over = false, hinted = false; guess = act('g', guess); solve = act('solve', solve);
   const words = P.split(' ');
   const board = h('div', {class:'tiles', style:'gap:18px'});
   const cells = [];
   words.forEach(wd => board.append(h('div', {class:'slots', style:'margin:0'}, [...wd].map(c => { const s = h('div', {class:'slot' + (isLetter(c) ? '' : ' vis')}, isLetter(c) ? '' : c); cells.push([c, s]); return s; }))));
   const lives = h('div', {class:'lives'}, [...Array(MAXW)].map(() => h('i')));
   const kb = keyboard(guess);
-  const inp = h('input', {class:'ans-in', placeholder: t('type'), onkeydown: e => { if (e.key === 'Enter') solve(); }});
+  const inp = h('input', {class:'ans-in', placeholder: t('type'), onkeydown: e => { if (e.key === 'Enter') solve(inp.value); }});
   box.append(clueBox(it.clue), board, lives, kb);
-  if (!LIVE) box.append(h('div', {class:'row'}, inp, h('button', {class:'btn primary', onclick: solve}, t('solve'))));
+  box.append(h('div', {class:'row'}, inp, h('button', {class:'btn primary', onclick: () => solve(inp.value)}, t('solve'))));
   function guess(c){ if (over || !isLetter(c) || got.has(c)) return; got.add(c); const k = $(`[data-k="${c}"]`, kb); k && k.classList.add('used');
     if (P.includes(c)){ cells.forEach(([l, s]) => { if (l === c){ s.textContent = l; bump(s, 'on'); } }); if (cells.every(([l]) => !isLetter(l) || got.has(l))) win(); }
     else { lives.children[wrong].classList.add('lost'); wrong++; if (wrong >= MAXW) lose(); } }
@@ -607,9 +654,9 @@ ROUND.phrasereveal = (it, box, finish) => {
   function openAll(cls){ cells.forEach(([l, s]) => { if (isLetter(l) && !s.textContent){ s.textContent = l; if (cls) s.classList.add(cls); } }); }
   function win(){ over = true; openAll('fill'); setTimeout(() => wave(cells.map(c => c[1]), true, 28), 200); fb(box, true, '<b>' + esc(it.phrase) + '</b>' + info()); finish(pts(true, hinted), {q: it.clue, a: it.phrase, ok: true, n: it.meaning}); }
   function lose(){ over = true; openAll('lost'); fb(box, false, '<b>' + esc(it.phrase) + '</b>' + info()); finish(0, {q: it.clue, a: it.phrase, ok: false, n: it.meaning}); }
-  function solve(){ if (over || !inp.value.trim()) return; if (norm(inp.value) === norm(it.phrase)) win(); else { bump(inp, 'shake'); if (wrong < MAXW){ lives.children[wrong].classList.add('lost'); wrong++; if (wrong >= MAXW) lose(); } } }
+  function solve(v){ if (over || !v.trim()) return; if (norm(v) === norm(it.phrase)) win(); else { bump(inp, 'shake'); if (wrong < MAXW){ lives.children[wrong].classList.add('lost'); wrong++; if (wrong >= MAXW) lose(); } } }
   keyHandler = e => { const k = e.key.toUpperCase(); if (k.length === 1) guess(k); };
-  return { hint: () => { const m = [...new Set(cells.map(c => c[0]).filter(l => isLetter(l) && !got.has(l)))]; if (!m.length || over) return; hinted = true; guess(m[Math.random() * m.length | 0]); },
+  return { hint: () => { const m = [...new Set(cells.map(c => c[0]).filter(l => isLetter(l) && !got.has(l)))]; if (!m.length || over) return; hinted = true; guess(m[rnd() * m.length | 0]); },
     judge: ok => { if (over) return; ok ? win() : (lives.children[wrong] && lives.children[wrong].classList.add('lost'), wrong++, wrong >= MAXW && lose()); },
     reveal: () => { if (!over) lose(); } };
 };
@@ -621,12 +668,13 @@ ROUND.spotmistake = (it, box, finish) => {
   pre.split(/(\s+)/).forEach(x => toks.push({x, ok: false}));
   bad.split(/(\s+)/).forEach(x => toks.push({x, ok: true}));
   post.split(/(\s+)/).forEach(x => toks.push({x, ok: false}));
-  const sent = h('div', {class:'sentence'}, toks.map(tk => /^\s*$/.test(tk.x) ? tk.x : (tk.el = h('span', {class:'tok', onclick: () => pick(tk)}, tk.x))));
+  pick = act('pick', pick);
+  const sent = h('div', {class:'sentence'}, toks.map((tk, i) => /^\s*$/.test(tk.x) ? tk.x : (tk.el = h('span', {class:'tok', onclick: () => pick(i)}, tk.x))));
   box.append(sent);
   // the wrong part is struck out in the sentence and the correction lands next to it
   const mend = () => { const w = toks.filter(x => x.ok && x.el); w.forEach(x => x.el.classList.add('right')); if (w.length) w[w.length - 1].el.after(h('span', {class:'fixin'}, it.fix)); };
   const note = () => it.why ? esc(it.why) : esc(pre) + `<span class="fix">${esc(it.fix)}</span>` + esc(post);
-  function pick(tk){ if (over) return; over = true; const ok = tk.ok;
+  function pick(i){ if (over) return; over = true; const tk = toks[i], ok = tk.ok;
     mend(); if (!ok) tk.el.classList.add('wrongpick');
     fb(box, ok, note()); finish(pts(ok, hinted), {q: it.s.replace(/[\[\]]/g, ''), a: pre + it.fix + post, ok, n: it.why}); }
   return { hint: () => { if (over || hinted) return; hinted = true; const others = shuffle(toks.filter(x => x.el && !x.ok)); others.slice(0, Math.ceil(others.length / 2)).forEach(x => x.el.classList.add('dim')); },
@@ -651,7 +699,8 @@ GAMES.memory = api => {
   let open = [], lock = false, moves = 0, found = 0;
   api.addMax(pairs.length); api.setProgLabel('pairs'); api.progress(0, pairs.length);
   const upd = () => { api.setExtraStats([[t('moves'), moves]]); api.progress(found, pairs.length); };
-  cards.forEach(c => { c.el = h('div', {class:'mcard', onclick: () => flip(c)}, h('div', {class:'in'},
+  const turn = act('flip', i => flip(cards[i]));
+  cards.forEach((c, i) => { c.el = h('div', {class:'mcard', onclick: () => { if (!lock && !c.done && !open.includes(c)) turn(i); }}, h('div', {class:'in'},
     h('div', {class:'b'}, emblem ? h('span', {class:'em', html: emblem}) : (G.theme && G.theme.deco) || '?'),
     h('div', {class:'f' + (c.side ? ' m' : '')}, h('span', {class:'tg'}, labels[c.side]), h('span', {class:'tx' + (c.side ? '' : ' big') + (String(c.text).length > 70 ? ' long' : '')}, c.text)))); grid.append(c.el); });
   api.stage.append(grid); upd(); lay(); ro.observe(api.stage);
@@ -661,10 +710,10 @@ GAMES.memory = api => {
       if (a.p !== b.p && a.side !== b.side){ const same = (x, y) => String(x.text).trim().toLowerCase() === String(y.text).trim().toLowerCase(), swap = (x, y) => { const o = cards.find(c => c.p === y.p && c.side === x.side); if (!same(o, x)) return false; o.p = x.p; x.p = y.p; return true; }; swap(b, a) || swap(a, b); } // same text on two pairs: either one is right
       if (a.p === b.p && a.side !== b.side){ a.done = b.done = true; a.el.classList.add('done'); b.el.classList.add('done'); open = []; found++; api.add(1); streak(true); setTimeout(() => wave([a.el, b.el], false, 90), CALM ? 0 : 420);
         api.review({q: pairs[a.p].clue, a: pairs[a.p].word, ok: true}); upd(); if (found === pairs.length) setTimeout(api.end, 900); }
-      else { lock = true; streak(false); upd(); setTimeout(() => { if (shown) return; a.el.classList.remove('up'); b.el.classList.remove('up'); open = []; lock = false; }, 1100); } } }
+      else { lock = true; streak(false); upd(); const shut = () => { if (shown) return; a.el.classList.remove('up'); b.el.classList.remove('up'); open = []; lock = false; }; if (REPLAY) shut(); else setTimeout(shut, 1100); } } }
   api.controls({ hint: () => { const c = cards.find(x => !x.done && !open.includes(x)); if (!c) return; const m = cards.find(x => x.p === c.p && x !== c);
       [c, m].forEach(x => x.el.classList.add('flash')); moves++; upd(); setTimeout(() => [c, m].forEach(x => x.el.classList.remove('flash')), 900); },
-    show: reveal, extra: [h('button', {class:'btn t3', onclick: () => api.end()}, t('finish'))] });
+    show: reveal, extra: [h('button', {class:'btn t3', onclick: act('fin', () => api.end())}, t('finish'))] });
   let shown = false;
   function reveal(){ shown = true; lock = true; cards.forEach(c => c.el.classList.add('up')); pairs.forEach(p => { if (!cards.find(c => c.p === p.i).done) api.review({q: p.clue, a: p.word, ok: false}); }); api.showDone(); }
   S.onTimeout = reveal;
@@ -676,10 +725,11 @@ GAMES.categoryrace = api => {
   let sel = null, done = 0;
   const pool = h('div', {class:'pool'}), wrap = h('div', {class:'cats'});
   api.addMax(words.length); api.setProgLabel('found'); api.progress(0, words.length);
-  words.forEach(o => { o.el = h('button', {class:'chip', draggable: 'true', onclick: () => select(o), ondragstart: e => { sel = o; e.dataTransfer.setData('text', o.w); }}, o.w); pool.append(o.el); });
-  cats.forEach(c => { c.inner = h('div', {class:'in'}); c.el = h('div', {class:'cat', onclick: () => sel && drop(c),
+  const choose = act('sel', i => select(words[i])), place = act('drop', (i, k) => { sel = words[i]; drop(cats[k]); });
+  words.forEach((o, i) => { o.el = h('button', {class:'chip', draggable: 'true', onclick: () => choose(i), ondragstart: e => { sel = o; e.dataTransfer.setData('text', o.w); }}, o.w); pool.append(o.el); });
+  cats.forEach(c => { c.inner = h('div', {class:'in'}); c.el = h('div', {class:'cat', onclick: () => sel && place(words.indexOf(sel), c.ci),
       ondragover: e => { e.preventDefault(); c.el.classList.add('over'); }, ondragleave: () => c.el.classList.remove('over'),
-      ondrop: e => { e.preventDefault(); c.el.classList.remove('over'); if (sel) drop(c); }}, h('h3', null, c.name), c.inner); wrap.append(c.el); });
+      ondrop: e => { e.preventDefault(); c.el.classList.remove('over'); if (sel) place(words.indexOf(sel), c.ci); }}, h('h3', null, c.name), c.inner); wrap.append(c.el); });
   api.stage.append(pool, wrap);
   function select(o){ if (o.done) return; if (sel) sel.el.classList.remove('sel'); sel = sel === o ? null : o; if (sel) sel.el.classList.add('sel'); }
   function drop(c){ const o = sel; if (!o) return; o.el.classList.remove('sel'); sel = null; cats.forEach(x => x.el.classList.remove('hint'));
@@ -697,8 +747,9 @@ function space(stage){ const s = getComputedStyle(stage); return {W: stage.clien
 function gridBoxes(stage, barSide, barStack){ const {W, H} = space(stage), sw = Math.round(Math.min(380, Math.max(260, W * .3)));
   return {side: W >= 700 ? {w: W - sw - 28, h: H - barSide, sw} : null, stack: {w: W, h: H - barStack}}; }
 const cellFor = (b, R, C, gap = 0) => Math.min((b.w - (C - 1) * gap - 2) / C, (b.h - (R - 1) * gap - 2) / R);
-// the list stays beside the grid unless that makes the cells clearly smaller
-function pickLayout(bx, R, C, gap, cap){ if (!bx.side) return 'stack'; const a = Math.min(cap, cellFor(bx.side, R, C, gap)), b = Math.min(cap, cellFor(bx.stack, R, C, gap)); return a >= b * .9 ? 'side' : 'stack'; }
+// on a computer the list is always beside the grid (unless the squares get tiny); on a tablet, unless that makes the cells clearly smaller
+function pickLayout(bx, R, C, gap, cap){ if (!bx.side) return 'stack'; const a = Math.min(cap, cellFor(bx.side, R, C, gap)), b = Math.min(cap, cellFor(bx.stack, R, C, gap)); return a >= b * .9 || (!TOUCH && a >= 20) ? 'side' : 'stack'; }
+const ways = est => !est.side ? ['stack'] : TOUCH ? ['stack', 'side'] : ['side']; // the shapes to try when a grid is built
 function clueSheet(title){ const scrim = h('div', {class:'scrim'}), body = h('div', {class:'sheet-body'});
   const el = h('div', {class:'sheet', role:'dialog', 'aria-label': title}, h('div', {class:'sheet-head'}, h('b', null, title), h('button', {class:'ibtn', 'aria-label': t('close'), onclick: () => close()}, ic('x'))), body);
   const open = () => { el.classList.add('open'); scrim.classList.add('open'); }, close = () => { el.classList.remove('open'); scrim.classList.remove('open'); };
@@ -718,10 +769,9 @@ GAMES.crossword = api => {
   // the space for the squares: the keys go under them, or beside them on a phone held sideways
   const boxes = () => { const {W, H} = space(api.stage); if (kbOn && H < 400 && W >= 520){ const kw = Math.round(Math.max(270, W * .44)); return {side: null, stack: {w: W - kw - 20, h: H}, kw}; }
     const k = kbOn ? (kb.offsetHeight || 142) + 12 : 0; return gridBoxes(api.stage, barH + k, barH + k); };
-  const est = boxes();
-  const cands = ['stack', 'side'].filter(m => est[m]).map(m => { const b = layout(list, est[m], cap); return {b, v: Math.min(cap, cellFor(est[m], b.R, b.C)) * (m === 'side' ? 1.11 : 1) }; });
-  const best = cands.sort((x, y) => y.v - x.v)[0].b;
-  const {cells, words, R, C} = best;
+  const {cells, words, R, C} = keep('cw', () => { const est = boxes();
+  const cands = ways(est).map(m => { const b = layout(list, est[m], cap); return {b, v: Math.min(cap, cellFor(est[m], b.R, b.C)) * (m === 'side' ? 1.11 : 1) }; });
+  return cands.sort((x, y) => y.v - x.v)[0].b; });
   const num = {}; let n = 0;
   const starts = words.map(w => w.r + ',' + w.c);
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){ const k = r + ',' + c; if (starts.includes(k)) num[k] = ++n; }
@@ -729,17 +779,18 @@ GAMES.crossword = api => {
   const grid = h('div', {class:'cw', style:`--cs:30px;grid-template-columns:repeat(${C},var(--cs))`});
   const el = {}, val = {};
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){ const k = r + ',' + c;
-    if (cells[k]){ el[k] = h('div', {class:'cwc l', onclick: () => clickCell(r, c)}, num[k] ? h('sup', null, num[k]) : null, h('span')); }
+    if (cells[k]){ el[k] = h('div', {class:'cwc l', onclick: () => tap(r, c)}, num[k] ? h('sup', null, num[k]) : null, h('span')); }
     else el[k] = h('div', {class:'cwc'}); grid.append(el[k]); }
   const inp = h('input', {class:'hidden-in', autocapitalize:'characters', autocomplete:'off'});
   const order = words.slice().sort((a, b) => (a.d > b.d) - (a.d < b.d) || a.n - b.n);
   const tag = h('span', {class:'tag'}), txt = h('span', {class:'txt'});
-  const nav = d => h('button', {class:'nav', 'aria-label': d < 0 ? t('prevClue') : t('nextClue2'), onclick: () => { const i = order.indexOf(cur); selectWord(order[(i + d + order.length) % order.length]); }}, ic(d < 0 ? 'left' : 'right'));
+  const nav = d => h('button', {class:'nav', 'aria-label': d < 0 ? t('prevClue') : t('nextClue2'), onclick: () => { const i = order.indexOf(cur); choose((i + d + order.length) % order.length); }}, ic(d < 0 ? 'left' : 'right'));
+  const choose = act('sel', i => selectWord(order[i])), tap = act('cell', clickCell), press = act('key', keyed); type = act('t', type);
   const sheet = clueSheet(t('clues')), lcount = h('span');
   const bar = h('div', {class:'cwbar'}, nav(-1), h('span', {class:'cl'}, tag, txt), nav(1), h('button', {class:'btn lbtn', 'aria-label': t('clues'), onclick: () => sheet.open()}, ic('list'), lcount));
   const box = h('div', {class:'cw-box'}, grid, kb ? null : inp);
   const mk = dir => h('section', null, h('h3', null, t(dir === 'a' ? 'across' : 'down')),
-    order.filter(w => w.d === dir).map(w => w.li = h('p', {onclick: () => { selectWord(w); sheet.close(); }}, h('b', null, w.n), h('span', null, w.clue, ' ', h('i', null, '(' + w.L.length + ')')))));
+    order.filter(w => w.d === dir).map(w => w.li = h('p', {onclick: () => { choose(order.indexOf(w)); sheet.close(); }}, h('b', null, w.n), h('span', null, w.clue, ' ', h('i', null, '(' + w.L.length + ')')))));
   const side = h('div', {class:'cw-side'}, h('div', {class:'cwlist'}, mk('a'), mk('d')));
   const main = h('div', {class:'cw-main'}, bar, box, kb), kcol = h('div', {class:'cw-kcol'}), wrap = h('div', {class:'cw-wrap'}, main, side);
   api.stage.append(wrap); api.stage.parentNode.append(...sheet.nodes);
@@ -782,11 +833,11 @@ GAMES.crossword = api => {
     selectWord(w, wcells(w).indexOf(k)); }
   let showing = false;
   function type(ch){ if (!cur || S.ended || showing) return; const k = wcells(cur)[pos]; if (el[k].classList.contains('rev')) { pos = Math.min(pos + 1, cur.L.length - 1); paint(); return; } setVal(k, ch); if (pos < cur.L.length - 1) pos++; paint(); checkSolved(true); }
-  function key(e){ if (!cur || e.ctrlKey || e.metaKey || e.altKey) return; const dirs = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]};
-    if (e.key === 'Backspace'){ e.preventDefault(); const k = wcells(cur)[pos]; if (val[k] && !el[k].classList.contains('rev')) setVal(k, ''); else if (pos > 0){ pos--; const k2 = wcells(cur)[pos]; if (!el[k2].classList.contains('rev')) setVal(k2, ''); } paint(); }
-    else if (dirs[e.key]){ e.preventDefault(); const [r, c] = wcells(cur)[pos].split(',').map(Number); const k = (r + dirs[e.key][0]) + ',' + (c + dirs[e.key][1]); if (cells[k]) clickCell(r + dirs[e.key][0], c + dirs[e.key][1]); }
-    else if (e.key === 'Tab' || e.key === 'Enter'){ e.preventDefault(); selectWord(order[(order.indexOf(cur) + (e.shiftKey ? order.length - 1 : 1)) % order.length]); }
-    else if (/^[a-zA-Z]$/.test(e.key)){ e.preventDefault(); type(e.key.toUpperCase()); } }
+  function key(e){ if (!cur || e.ctrlKey || e.metaKey || e.altKey || !/^(Backspace|Tab|Enter|Arrow(Right|Left|Up|Down)|[a-zA-Z])$/.test(e.key)) return; e.preventDefault(); if (e.key.length === 1) type(e.key.toUpperCase()); else press(e.key, !!e.shiftKey); }
+  function keyed(k0, shift){ const dirs = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]};
+    if (k0 === 'Backspace'){ const k = wcells(cur)[pos]; if (val[k] && !el[k].classList.contains('rev')) setVal(k, ''); else if (pos > 0){ pos--; const k2 = wcells(cur)[pos]; if (!el[k2].classList.contains('rev')) setVal(k2, ''); } paint(); }
+    else if (dirs[k0]){ const [r, c] = wcells(cur)[pos].split(',').map(Number); const k = (r + dirs[k0][0]) + ',' + (c + dirs[k0][1]); if (cells[k]) clickCell(r + dirs[k0][0], c + dirs[k0][1]); }
+    else selectWord(order[(order.indexOf(cur) + (shift ? order.length - 1 : 1)) % order.length]); }
   inp.addEventListener('keydown', key);
   inp.addEventListener('input', () => { const v = letters(inp.value); inp.value = ''; if (v) type(v.slice(-1)); });
   keyHandler = key;
@@ -799,10 +850,10 @@ GAMES.crossword = api => {
   function check(){ Object.keys(cells).forEach(k => { if (val[k]) el[k].classList.add(val[k] === cells[k] ? 'ok' : 'bad'); }); checkSolved(); }
   function revealWord(w){ if (!w) return; w.rev = true; wcells(w).forEach((k, i) => { if (val[k] !== w.L[i]){ setVal(k, w.L[i]); el[k].classList.add('rev'); } }); checkSolved(); }
   lcount.textContent = '0/' + words.length;
-  api.controls({ extra: [h('button', {class:'btn primary', onclick: check}, t('check')), h('button', {class:'btn t3', onclick: () => revealWord(cur)}, ic('eye'), t('revealWord'))],
+  api.controls({ extra: [h('button', {class:'btn primary', onclick: act('check', () => check())}, t('check')), h('button', {class:'btn t3', onclick: act('rev', () => revealWord(cur))}, ic('eye'), t('revealWord'))],
     show: () => { showing = true; noKeys(); words.forEach(w => { if (!w.ok) revealWord(w); }); } });
   S.onTimeout = () => { showing = true; noKeys(); words.forEach(w => { if (!w.ok) revealWord(w); }); };
-  const first = order[0]; if (first && !LIVE && !TOUCH) selectWord(first); else if (first){ cur = first; paint(); }
+  cur = order[0]; paint();
 };
 
 // box: the space the grid will get; layouts are steered towards its shape and scored by square size
@@ -831,7 +882,7 @@ function layout(list, box, cap = 52){
           for (let i = 0; i < it.L.length; i++) if (it.L[i] === grid[k]){
             for (const d of ['a', 'd']){ const r0 = d === 'd' ? r - i : r, c0 = d === 'a' ? c - i : c; const x = can(it.L, r0, c0, d);
               if (x > 0){ const [a, b, e, f] = bounds(); const rr = Math.max(b, d === 'd' ? r0 + it.L.length - 1 : r0) - Math.min(a, r0) + 1, cc = Math.max(f, d === 'a' ? c0 + it.L.length - 1 : c0) - Math.min(e, c0) + 1;
-                opts.push({r: r0, c: c0, d, s: rr * cc - x * 3 + Math.random() * 2 + (asp ? Math.abs(Math.log(cc / rr / asp)) * 8 : 0)}); } } } }
+                opts.push({r: r0, c: c0, d, s: rr * cc - x * 3 + rnd() * 2 + (asp ? Math.abs(Math.log(cc / rr / asp)) * 8 : 0)}); } } } }
         if (opts.length){ opts.sort((a, b) => a.s - b.s); const o = opts[0]; put(it, o.r, o.c, o.d); } else still.push(it);
       }
       pending = still;
@@ -877,8 +928,8 @@ GAMES.wordsearch = api => {
   // shape the grid like the space it will get (tall on an upright phone), and keep the arrangement with the bigger letters
   const dims = b => { const a = Math.max(.5, Math.min(2, b.w / b.h)); let C = Math.max(6, Math.round(Math.sqrt(A * a))), R = Math.max(6, Math.ceil(A / C));
     if (Math.max(R, C) < longest){ if (a < 1) R = longest; else C = longest; } return [R, C]; };
-  const est = gridBoxes(api.stage, 0, 62);
-  const pick = ['stack', 'side'].filter(m => est[m]).map(m => { const [R, C] = dims(est[m]); return {m, R, C, v: Math.min(cap, cellFor(est[m], R, C)) * (m === 'side' ? 1.11 : 1)}; }).sort((x, y) => y.v - x.v)[0];
+  const made = keep('ws', () => { const est = gridBoxes(api.stage, 0, 62);
+  const pick = ways(est).map(m => { const [R, C] = dims(est[m]); return {m, R, C, v: Math.min(cap, cellFor(est[m], R, C)) * (m === 'side' ? 1.11 : 1)}; }).sort((x, y) => y.v - x.v)[0];
   const aim = est[pick.m].w / est[pick.m].h;
   let R = pick.R, C = pick.C, grid, placed;
   const long1st = list.slice().sort((a, b) => b.L.length - a.L.length), room = k => k === 'a' ? C : k === 'd' ? R : Math.min(R, C);
@@ -890,11 +941,12 @@ GAMES.wordsearch = api => {
       for (const [dr, dc] of VEC[k]) for (let r = dr < 0 ? n - 1 : 0; r + (dr > 0 ? n - 1 : 0) < R; r++) for (let c = 0; c + dc * (n - 1) < C; c++){ let x = 0, j = 0;
         for (; j < n; j++){ const q = [r + dr * j, c + dc * j], g = grid[q[0]][q[1]]; if (g){ if (g !== w.L[j] || (used[q] || '').includes(k)) break; x++; } }
         if (j === n && x < n) spots.push({r, c, dr, dc, x}); }
-      const cross = spots.filter(s => s.x), s = shuffle(cross.length && Math.random() < .5 ? cross : spots)[0]; if (!s) return false;
+      const cross = spots.filter(s => s.x), s = shuffle(cross.length && rnd() < .5 ? cross : spots)[0]; if (!s) return false;
       for (let j = 0; j < n; j++){ const q = [s.r + s.dr * j, s.c + s.dc * j]; grid[q[0]][q[1]] = w.L[j]; used[q] = (used[q] || '') + k; } placed.push({...w, ...s}); return true; });
     if (ok) break; if (tries % 40 === 0){ if (C / R < aim) C++; else R++; } }
   const AZ = 'ABCDEFGHIJKLMNOPRSTUVWY';
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (!grid[r][c]) grid[r][c] = AZ[Math.random() * AZ.length | 0];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (!grid[r][c]) grid[r][c] = AZ[rnd() * AZ.length | 0];
+  return {R, C, grid, placed}; }), {R, C, grid, placed} = made;
   const COLS = ['var(--accent)','var(--accent2)','#4f8f86','#b98a3e','#7d6aa8','#b4646f','#5b7fa6','#a8673f'];
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'ws-lines'); svg.setAttribute('viewBox', `0 0 ${C} ${R}`);
@@ -906,11 +958,12 @@ GAMES.wordsearch = api => {
     if (cls) l.setAttribute('class', cls); l.style.stroke = col; return l; };
   const showWords = G.showWords === true;
   let found = 0, anchor = null, start = null, drag = null, curW = null, shown = false;
+  const pickW = act('cur', i => { if (!order[i].found){ curW = order[i]; paintBar(); } }); step = act('step', step);
   const sheet = clueSheet(t('clues')), order = shuffle(placed);
-  const ul = h('ul', {class:'wslist'}, order.map(w => w.li = h('li', {onclick: () => { if (!w.found){ curW = w; paintBar(); } sheet.close(); }}, h('i', {class:'dot'}), h('span', null, showWords ? w.word : w.clue), h('b'))));
+  const ul = h('ul', {class:'wslist'}, order.map(w => w.li = h('li', {onclick: () => { pickW(order.indexOf(w)); sheet.close(); }}, h('i', {class:'dot'}), h('span', null, showWords ? w.word : w.clue), h('b'))));
   // clue bar for the stacked arrangement: one clue at a time, the full list one tap away
   const unfound = () => order.filter(w => !w.found);
-  const step = d => { const u = unfound(); if (!u.length) return; curW = u[(u.indexOf(curW) + d + u.length) % u.length]; paintBar(); };
+  function step(d){ const u = unfound(); if (!u.length) return; curW = u[(u.indexOf(curW) + d + u.length) % u.length]; paintBar(); }
   const wtxt = h('span', {class:'txt'}), wcnt = h('span');
   const navB = d => h('button', {class:'nav', 'aria-label': d < 0 ? t('prevClue') : t('nextClue2'), onclick: () => step(d)}, ic(d < 0 ? 'left' : 'right'));
   const wbar = h('div', {class:'cwbar wsbar'}, navB(-1), wtxt, navB(1), h('button', {class:'btn lbtn', 'aria-label': t('clues'), onclick: () => sheet.open()}, ic('list'), wcnt));
@@ -932,15 +985,18 @@ GAMES.wordsearch = api => {
   const line = (a, b) => { const dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]), lr = Math.abs(b[0] - a[0]), lc = Math.abs(b[1] - a[1]);
     if (lr && lc && lr !== lc) return null; const n = Math.max(lr, lc); return [...Array(n + 1)].map((_, i) => [a[0] + dr * i, a[1] + dc * i]); };
   const clear = () => { if (drag){ drag.remove(); drag = null; } };
-  function trySel(a, b){ const p = line(a, b); if (!p) return false; const s = p.map(([r, c]) => grid[r][c]).join('');
+  const mark = act('mark', found1);
+  function trySel(a, b){ if (!match(a, b)) return false; mark(a, b); return true; }
+  function match(a, b){ const p = line(a, b); if (!p) return null; const s = p.map(([r, c]) => grid[r][c]).join('');
     const w = placed.find(w => !w.found && (w.L === s || w.L === [...s].reverse().join('')) && ((w.r === a[0] && w.c === a[1]) || (w.r === b[0] && w.c === b[1])));
-    if (!w) return false; w.found = true; const col = COLS[found % COLS.length];
+    return w ? {p, w} : null; }
+  function found1(a, b){ const {p, w} = match(a, b); w.found = true; const col = COLS[found % COLS.length];
     svg.append(seg(p[0], p[p.length - 1], col, 'new')); { const o = seg(p[0], p[p.length - 1], col, 'new ov'); o.setAttribute('transform', `translate(${p[0][0] === p[p.length - 1][0] ? '.12 .07' : '.07 .12'})`); svg.append(o); } p.forEach(([r, c]) => el[r][c].classList.add('found')); wave(p.map(([r, c]) => el[r][c]), false);
     w.li.classList.add('ok'); w.li.firstChild.style.cssText = `background:${col};border-color:${col}`; w.li.lastChild.textContent = w.word; bump(w.li, 'pop');
     found++; api.add(1); api.review({q: w.clue, a: w.word, ok: true}); api.progress(found, placed.length);
     clearTimeout(flash); flash = 0; wcnt.textContent = found + '/' + placed.length; wtxt.replaceChildren(h('b', {style:'color:var(--good)'}, w.word), ' — ', showWords ? '' : w.clue); bump(wbar, 'pop');
     flash = setTimeout(() => { flash = 0; paintBar(); }, 1400);
-    if (found === placed.length) setTimeout(api.end, 1000); return true; }
+    if (found === placed.length) setTimeout(api.end, 1000); }
   g.addEventListener('pointerdown', e => { if (shown) return; const c = cellAt(e.clientX, e.clientY); if (!c) return; start = c; g.setPointerCapture(e.pointerId); });
   g.addEventListener('pointermove', e => { if (!start) return; const c = cellAt(e.clientX, e.clientY); if (!c) return; clear(); const p = line(start, c); if (p && p.length > 1){ drag = seg(p[0], p[p.length - 1], 'var(--accent)', 'drag'); svg.append(drag); } });
   g.addEventListener('pointerup', e => { if (!start) return; const c = cellAt(e.clientX, e.clientY) || start; const s = start; start = null; clear();
@@ -954,7 +1010,7 @@ GAMES.wordsearch = api => {
 
 GAMES.escaperoom = api => {
   const locks = G.items; const code = letters(G.code || '') || 'ESCAPE'.slice(0, locks.length);
-  let i = -1, done = false;
+  let i = -1, done = false; const me = S;
   const map = h('div', {class:'map'}, locks.map(() => h('div', {class:'lock', html:'<svg viewBox="0 0 48 58"><path class="shk" d="M11 27V17a13 13 0 0 1 26 0v10"/><rect class="bdy" x="3" y="23" width="42" height="33" rx="7"/><rect class="shn" x="6" y="25" width="36" height="3" rx="1.5"/><text x="24" y="47">?</text></svg>'})));
   const door = shut => h('div', {class:'door' + (shut ? ' shut' : ''), 'aria-hidden':'true'}, h('div', {class:'leafd'}, h('b')));
   api.setProgLabel('round');
@@ -974,38 +1030,38 @@ GAMES.escaperoom = api => {
   function lost(){ locks.slice(i + 1).forEach(L => api.addMax(maxFor(L.game, L.item))); api.end(); }
   function final(){ timer.stop();
     let typed = ''; const sl = h('div', {class:'slots'}); const draw = () => sl.replaceChildren(...[...code].map((_, k) => h('div', {class:'slot'}, typed[k] || '')));
-    const pool = h('div', {class:'tiles'}, shuffle([...code]).map(c => { const b = h('button', {class:'tile', onclick: () => { if (typed.length < code.length){ typed += c; b.classList.add('ghost'); draw(); if (typed.length === code.length) check(); } }}, c); return b; }));
-    function check(){ if (typed === code){ S.endNote = t('escaped'); wave(sl.children); setTimeout(() => { if (S.ended) return; api.controls({}); api.stage.style.fontSize = ''; api.stage.replaceChildren(h('div', {style:'margin:auto 0;text-align:center'}, door(), h('p', {class:'ask'}, t('escaped')))); setTimeout(celebrate, 900); setTimeout(api.end, CALM ? 900 : 2700); }, CALM ? 0 : 650); } else { toast(t('codeWrong')); bump(sl, 'shake'); typed = ''; $$('.tile', pool).forEach(b => b.classList.remove('ghost')); draw(); } }
+    const pool = h('div', {class:'tiles'}, shuffle([...code]).map((c, i) => { const b = h('button', {class:'tile', onclick: act('tile' + i, () => { if (typed.length < code.length){ typed += c; b.classList.add('ghost'); draw(); if (typed.length === code.length) check(); } })}, c); return b; }));
+    function check(){ if (typed === code){ S.endNote = t('escaped'); wave(sl.children); setTimeout(() => { if (me !== S || S.ended) return; api.controls({}); api.stage.style.fontSize = ''; api.stage.replaceChildren(h('div', {style:'margin:auto 0;text-align:center'}, door(), h('p', {class:'ask'}, t('escaped')))); setTimeout(celebrate, 900); setTimeout(api.end, CALM ? 900 : 2700); }, CALM ? 0 : 650); } else { toast(t('codeWrong')); bump(sl, 'shake'); typed = ''; $$('.tile', pool).forEach(b => b.classList.remove('ghost')); draw(); } }
     draw(); api.stage.replaceChildren(map, h('h2', {style:'text-align:center;font-family:var(--display)'}, t('enterCode')), sl, pool);
-    api.controls({extra: [h('button', {class:'btn', onclick: () => { typed = ''; $$('.tile', pool).forEach(b => b.classList.remove('ghost')); draw(); }}, t('clear'))]}); fitStage(api.stage); }
+    api.controls({extra: [h('button', {class:'btn', onclick: act('clear', () => { typed = ''; $$('.tile', pool).forEach(b => b.classList.remove('ghost')); draw(); })}, t('clear'))]}); fitStage(api.stage); }
   S.onTimeout = lost;
   intro();
 };
 
 GAMES.boardgame = api => {
   const N = G.squares || 30, COLORS = ['#d32f2f','#1976d2','#388e3c','#f9a825'];
-  let players = (G.players || (LANG === 'es' ? ['Jugador 1','Jugador 2'] : ['Player 1','Player 2'])).map((n, i) => ({n, pos: 1, c: COLORS[i]}));
+  const me = S; let players = (G.players || (LANG === 'es' ? ['Jugador 1','Jugador 2'] : ['Player 1','Player 2'])).map((n, i) => ({n, pos: 1, c: COLORS[i]}));
   // setup screen
   const TX = LANG === 'es'
     ? {type:'Escribí el nombre de cada jugador.', add:'+ Agregar jugador', rm:'− Quitar jugador', reuse:'¿Usar los mismos jugadores?', yes:'Sí', nw:'Nuevos', pl:'Jugador '}
     : {type:"Type each player's name.", add:'+ Add player', rm:'− Remove player', reuse:'Reuse last players?', yes:'Yes', nw:'New', pl:'Player '};
   const KEY = 'wd-players', nInp = [], list = h('div', {class:'plset'});
-  const addBtn = h('button', {class:'btn', onclick: () => addRow(TX.pl + (nInp.length + 1))}, TX.add);
-  const rmBtn = h('button', {class:'btn', onclick: () => { if (nInp.length > 1){ nInp.pop(); list.lastChild.remove(); sync(); } }}, TX.rm);
+  const addBtn = h('button', {class:'btn', onclick: act('add', () => addRow(TX.pl + (nInp.length + 1)))}, TX.add);
+  const rmBtn = h('button', {class:'btn', onclick: act('rm', () => { if (nInp.length > 1){ nInp.pop(); list.lastChild.remove(); sync(); } })}, TX.rm);
   function sync(){ addBtn.disabled = nInp.length >= 4; rmBtn.disabled = nInp.length <= 1; }
   function addRow(name){ if (nInp.length >= 4) return; const k = nInp.length, i = h('input', {class:'ans-in', value: name, 'aria-label': TX.pl + (k + 1), onfocus: e => e.target.select()});
     nInp.push(i); list.append(h('div', {class:'plrow'}, h('span', {class:'tk', style:'background:' + COLORS[k]}), i)); sync(); }
   function fill(names){ nInp.length = 0; list.replaceChildren(); names.forEach(addRow); }
   fill(players.map(p => p.n));
   const setup = h('div', {style:'text-align:center'}, h('h2', {style:'font-family:var(--display);margin-bottom:.2em'}, t('players')), h('p', {class:'sub'}, TX.type), list);
-  api.stage.append(setup); api.controls({extra: [rmBtn, addBtn], next: begin, nextLabel: t('start2')}); setStats([]);
-  let last = null; try { last = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  api.stage.append(setup); api.controls({raw: true, extra: [rmBtn, addBtn], next: () => start(nInp.map(i => i.value)), nextLabel: t('start2')}); setStats([]);
+  const start = act('begin', begin); let last = null; try { last = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const reuse = act('reuse', names => { fill(names); $('.modal') && $('.modal').remove(); }), fresh = act('fresh', () => { $('.modal') && $('.modal').remove(); });
   if (Array.isArray(last) && last.length && last.length <= 4 && last.every(n => typeof n === 'string')){
-    const close = () => modal.remove();
     const modal = h('div', {class:'modal'}, h('div', {class:'card reuse'},
       h('h2', {style:'font-family:var(--display);margin:0 0 .4em'}, TX.reuse),
       h('div', {class:'plset', style:'margin-bottom:1em'}, last.map((n, k) => h('div', {class:'plrow'}, h('span', {class:'tk', style:'background:' + COLORS[k]}), h('span', null, n)))),
-      h('div', {class:'row'}, h('button', {class:'btn', onclick: close}, TX.nw), h('button', {class:'btn primary', onclick: () => { fill(last); close(); }}, TX.yes))));
+      h('div', {class:'row'}, h('button', {class:'btn', onclick: () => fresh()}, TX.nw), h('button', {class:'btn primary', onclick: () => reuse(last)}, TX.yes))));
     document.body.append(modal); }
   // snakes and ladders scaled to the board size; skip any that fall off the board or clash
   const jumps = {}, sc = x => Math.max(2, Math.min(N - 1, Math.round(x * N / 30)));
@@ -1014,7 +1070,7 @@ GAMES.boardgame = api => {
     if (!(a >= 2 && a < N && b >= 1 && b < N && a !== b) || jumps[a] || Object.values(jumps).includes(a) || jumps[b]) return; jumps[a] = b; });
   const qs = new Set(); for (let s = 2; s < N; s++) if (!jumps[s] && !Object.values(jumps).includes(s) && (s % 3 !== 0 || s % 2 === 0)) qs.add(s);
   let deck = shuffle(G.items), di = 0, turn = 0, busy = false, over = false;
-  const stopped = () => over || S.ended;
+  const stopped = () => over || me !== S || S.ended;
   const board = h('div', {class:'board'}), sqEl = {};
   const layer = h('div', {class:'pawns'}), PAWN = '<svg viewBox="0 0 24 34"><ellipse cx="12" cy="31" rx="10" ry="2.8" fill="#000" opacity=".28"/><path d="M3.5 30.5c0-5 4.5-6 5.2-13.5h6.6c.7 7.5 5.2 8.5 5.2 13.5z" fill="currentColor" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="9.5" r="7.5" fill="currentColor" stroke="#fff" stroke-width="1.4"/><path d="M8 8a4.5 4.5 0 0 1 3.5-3.4M8.3 27c.8-2 1.7-3.5 2.100-6" stroke="#fff" stroke-opacity=".65" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>';
   const cols = 6, rows = Math.ceil(N / cols); board.style.setProperty('--rows', rows);
@@ -1026,8 +1082,9 @@ GAMES.boardgame = api => {
   const cube = h('div', {class:'cube', html: [1,2,3,4,5,6].map(n => `<svg viewBox="0 0 40 40" style="transform:${SIDE[n]} translateZ(calc(var(--ds) / 2))"><rect x=".7" y=".7" width="38.6" height="38.6" rx="8" stroke-width="1.4"/>${PIP[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.9"/>`).join('')}</svg>`).join('')});
   let spin = 0; const showDie = v => { spin++; cube.style.transform = `translateZ(calc(var(--ds) / -2)) rotateX(${SHOW[v][0] + 360 * spin}deg) rotateY(${SHOW[v][1] + 360 * spin * (spin % 2 ? 1 : -1)}deg)`; };
   const dice = h('div', {class:'die', role:'img', 'aria-label':''}, cube), plBox = h('div', {class:'players'});
-  const rollBtn = h('button', {class:'btn primary', onclick: roll}, ic('dice'), t('roll'));
-  function begin(){ players = nInp.map((i, k) => ({n: i.value.trim() || 'P' + (k + 1), pos: 1, c: COLORS[k]})); S.progLabel = 'turn'; try { localStorage.setItem(KEY, JSON.stringify(players.map(p => p.n))); } catch (e) {}
+  const throwDie = act('roll', roll);
+  const rollBtn = h('button', {class:'btn primary', onclick: () => { if (!busy && !stopped()) throwDie(); }}, ic('dice'), t('roll'));
+  function begin(names){ $('.modal') && $('.modal').remove(); players = names.map((v, k) => ({n: v.trim() || 'P' + (k + 1), pos: 1, c: COLORS[k]})); S.progLabel = 'turn'; try { localStorage.setItem(KEY, JSON.stringify(players.map(p => p.n))); } catch (e) {}
     api.stage.replaceChildren(h('div', {class:'bgame'}, plBox, board, dice)); api.controls({extra: [rollBtn]}); cube.style.transform = 'translateZ(calc(var(--ds) / -2)) rotateX(-90deg)'; layer.replaceChildren(...players.map(p => p.el = h('div', {class:'pawn', style:'color:' + p.c, title: p.n, html: PAWN}))); draw();
     if (G.timer && G.timerScope === 'game') timer.start(G.timer, () => { toast(t('timeup')); over = true; api.end(); }); requestAnimationFrame(lines); addEventListener('resize', lines); if (window.ResizeObserver) new ResizeObserver(() => lines()).observe(board); }
   function center(n){ const b = board.getBoundingClientRect(), r = sqEl[n].getBoundingClientRect(); return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2]; }
@@ -1053,10 +1110,10 @@ GAMES.boardgame = api => {
   function draw(){ places();
     plBox.replaceChildren(...players.map((p, k) => h('span', {class:'pl' + (k === turn ? ' cur' : '')}, h('span', {class:'tk', style:'background:' + p.c}), p.n, ' · ' + p.pos)));
     api.setExtraStats([]); setStats([[t('turn'), players[turn].n], ...(G.timer ? [[t('time'), '', 'tVal']] : [])]); timer.refresh(); }
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  async function move(p, to){ const step = to > p.pos ? 1 : -1; while (p.pos !== to && !S.ended){ p.pos += step; draw(); hop(p); await sleep(CALM ? 60 : 225); } }
+  const sleep = ms => REPLAY ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+  async function move(p, to){ const step = to > p.pos ? 1 : -1; while (p.pos !== to && !stopped()){ p.pos += step; draw(); hop(p); await sleep(CALM ? 60 : 225); } }
   async function roll(){ if (busy || stopped()) return; busy = true; rollBtn.disabled = true; let v = 1;
-    v = 1 + (Math.random() * 6 | 0); showDie(v); dice.setAttribute('aria-label', v); await sleep(CALM ? 80 : 1000);
+    v = 1 + (rnd() * 6 | 0); showDie(v); dice.setAttribute('aria-label', v); await sleep(CALM ? 80 : 1000);
     if (stopped()) return;
     const p = players[turn]; await move(p, Math.min(N, p.pos + v));
     if (stopped()) return;
@@ -1075,14 +1132,14 @@ GAMES.boardgame = api => {
     let finished = false;
     const cur = ROUND[q.game](q.item, box, async (pp, rev) => { if (finished) return; finished = true; timer.roundOver(); keyHandler = null; if (rev) api.review(rev);
       const ok = pp > 0; box.append(h('p', {class:'pts', style:'font-size:1.1em;font-weight:700'}, ok ? t('stay') : t('back')));
-      sub.controls({next: async () => { modal.remove(); if (S.ended) return res(); await move(p, ok ? Math.min(N, p.pos + 1) : Math.max(1, p.pos - 2)); if (p.pos === N && !S.ended) win(p); res(); }}); }, sub);
+      sub.controls({next: async () => { modal.remove(); if (stopped()) return res(); await move(p, ok ? Math.min(N, p.pos + 1) : Math.max(1, p.pos - 2)); if (p.pos === N && !stopped()) win(p); res(); }}); }, sub);
     sub.controls({hint: cur.hint, show: () => cur.reveal(), judge: cur.judge, extra: cur.extra});
     if (G.timer && G.timerScope !== 'game') timer.start(G.timer, () => { if (!finished) cur.reveal(); }); fitStage($('.stage', card)); }); }
   function win(p){ if (over) return; over = true; rollBtn.disabled = true; S.winner = p.n; celebrate(); setTimeout(api.end, 1200); }
   S.onTimeout = () => api.end();
 };
 
-startScreen();
+{ const s = readSave(); if (s && s.here && (s.log.length || !s.fin)) play(s); else startScreen(s && s.log.length && !s.fin && Date.now() - s.t < 12e8 ? s : null); }
 })();
 </script>
 </body>
