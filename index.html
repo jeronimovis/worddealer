@@ -190,6 +190,7 @@
   dialog.fit p{margin:0 0 6px;color:var(--muted)}
   dialog.fit .actions{margin-top:16px}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body>
 <header>
@@ -1035,6 +1036,7 @@ $('buildBtn').onclick=async()=>{
   const html=await renderGame(G); if(!html) return;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  window.umami?.track('worddealer-game-created');
 };
 $('playBtn').onclick=async()=>{
   // check the answer first, so no empty tab opens on an error; never leave this page

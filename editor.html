@@ -111,6 +111,7 @@
   .report ul{margin:6px 0 0;padding-left:20px}
   footer{color:var(--head-muted);font-size:13px;text-align:center;padding-bottom:30px}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body>
 <header>
@@ -469,6 +470,7 @@ $('saveBtn').onclick=()=>{
   const html=makeHtml(); if(!html) return;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const a=el('a',{href:url,download:fileName()});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  window.umami?.track('worddealer-game-edited');
   const updated=STATE==='old'; SRC=html; dirty=false; STATE=engineState(html); renderMeta();
   $('report').className='report';$('report').replaceChildren(el('b',{text:updated?'Saved and updated: ':'Saved: '}),fileName());
 };
